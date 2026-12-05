@@ -1,0 +1,1121 @@
+{
+  "prompt_version": "extract-1",
+  "model": "z-ai/glm-5.2",
+  "kept": 450,
+  "dropped": 53,
+  "calls": {
+    "ok": 39
+  },
+  "tokens": 207123,
+  "per_call": [
+    {
+      "topic": "definitions",
+      "passage": "reg-f:1006.1",
+      "status": "ok",
+      "kept": 2,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1973
+    },
+    {
+      "topic": "definitions",
+      "passage": "reg-f:1006.2",
+      "status": "ok",
+      "kept": 19,
+      "dropped": [],
+      "notes": [],
+      "tokens": 11992
+    },
+    {
+      "topic": "definitions",
+      "passage": "reg-f:comment-1006.2",
+      "status": "ok",
+      "kept": 4,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2505
+    },
+    {
+      "topic": "definitions",
+      "passage": "fdcpa:1692a",
+      "status": "ok",
+      "kept": 0,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "consumer",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A consumer is any natural person who is obligated or allegedly obligated to pay any debt.",
+            "citation": "15 U.S.C. 1692a(3)",
+            "evidence": "The term \"consumer\" means any natural person obligated or allegedly obligated to pay any debt."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A debt is any obligation of a consumer to pay money arising from a transaction primarily for personal, family, or household purposes, whether or not it has been reduced to judgment.",
+            "citation": "15 U.S.C. 1692a(5)",
+            "evidence": "The term \"debt\" means any obligation or alleged obligation of a consumer to pay money arising out of a transaction in which the money, property, insurance, or services which are the subject of the transaction are primarily for personal, family, or household purposes, whether or not such obligation has been reduced to judgment."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A debt collector is any person who uses interstate commerce or the mails in a business whose principal purpose is the collection of any debts, or who regularly collects or attempts to collect debts owed to another.",
+            "citation": "15 U.S.C. 1692a(6)",
+            "evidence": "The term \"debt collector\" means any person who uses any instrumentality of interstate commerce or the mails in any business the principal purpose of which is the collection of any debts, or who regularly collects or attempts to collect, directly or indirectly, debts owed or due or asserted to be owed or due another."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A creditor who uses a name other than their own to collect their own debts, making it appear a third party is collecting, is considered a debt collector.",
+            "citation": "15 U.S.C. 1692a(6)",
+            "evidence": "the term includes any creditor who, in the process of collecting his own debts, uses any name other than his own which would indicate that a third person is collecting or attempting to collect such debts."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "For the purpose of section 1692f(6), a debt collector also includes any person whose principal business is the enforcement of security interests using interstate commerce or the mails.",
+            "citation": "15 U.S.C. 1692a(6)",
+            "evidence": "For the purpose of section 1692f(6) of this title, such term also includes any person who uses any instrumentality of interstate commerce or the mails in any business the principal purpose of which is the enforcement of security interests."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": "officer or employee of a creditor collecting debts in the name of the creditor",
+            "example": null,
+            "action": null,
+            "statement": "An officer or employee of a creditor collecting debts in the creditor's name is not considered a debt collector.",
+            "citation": "15 U.S.C. 1692a(6)(A)",
+            "evidence": "any officer or employee of a creditor while, in the name of the creditor, collecting debts for such creditor"
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": "person acting as a debt collector for a related or affiliated person, if debt collection is not the principal business",
+            "example": null,
+            "action": null,
+            "statement": "A person acting as a debt collector for a related or affiliated person is not a debt collector if their principal business is not debt collection and they only collect for related entities.",
+            "citation": "15 U.S.C. 1692a(6)(B)",
+            "evidence": "any person while acting as a debt collector for another person, both of whom are related by common ownership or affiliated by corporate control, if the person acting as a debt collector does so only for persons to whom it is so related or affiliated and if the principal business of such person is not the collection of debts"
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": "officer or employee of the United States or any State collecting debts in the performance of official duties",
+            "example": null,
+            "action": null,
+            "statement": "An officer or employee of the United States or a State is not a debt collector when collecting debts as part of their official duties.",
+            "citation": "15 U.S.C. 1692a(6)(C)",
+            "evidence": "any officer or employee of the United States or any State to the extent that collecting or attempting to collect any debt is in the performance of his official duties"
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": "person serving legal process in connection with the judicial enforcement of a debt",
+            "example": null,
+            "action": null,
+            "statement": "A person serving or attempting to serve legal process to enforce a debt judicially is not considered a debt collector.",
+            "citation": "15 U.S.C. 1692a(6)(D)",
+            "evidence": "any person while serving or attempting to serve legal process on any other person in connection with the judicial enforcement of any debt"
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": "nonprofit organization performing bona fide consumer credit counseling at the request of consumers",
+            "example": null,
+            "action": null,
+            "statement": "A nonprofit organization that performs consumer credit counseling and helps liquidate debts at the consumer's request is not a debt collector.",
+            "citation": "15 U.S.C. 1692a(6)(E)",
+            "evidence": "any nonprofit organization which, at the request of consumers, performs bona fide consumer credit counseling and assists consumers in the liquidation of their debts by receiving payments from such consumers and distributing such amounts to creditors"
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": "debt collection activity incidental to a bona fide fiduciary obligation or a bona fide escrow arrangement",
+            "example": null,
+            "action": null,
+            "statement": "A person collecting a debt is not a debt collector if the collection is incidental to a bona fide fiduciary obligation or escrow arrangement.",
+            "citation": "15 U.S.C. 1692a(6)(F)(i)",
+            "evidence": "any person collecting or attempting to collect any debt owed or due or asserted to be owed or due another to the extent such activity (i) is incidental to a bona fide fiduciary obligation or a bona fide escrow arrangement"
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": "debt collection concerning a debt originated by the person collecting it",
+            "example": null,
+            "action": null,
+            "statement": "A person collecting a debt they originated is not considered a debt collector.",
+            "citation": "15 U.S.C. 1692a(6)(F)(ii)",
+            "evidence": "concerns a debt which was originated by such person"
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": "debt collection concerning a debt that was not in default when obtained by the person collecting it",
+            "example": null,
+            "action": null,
+            "statement": "A person collecting a debt that was not in default when they obtained it is not considered a debt collector.",
+            "citation": "15 U.S.C. 1692a(6)(F)(iii)",
+            "evidence": "concerns a debt which was not in default at the time it was obtained by such person"
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": "debt collection concerning a debt obtained as a secured party in a commercial credit transaction",
+            "example": null,
+            "action": null,
+            "statement": "A person collecting a debt obtained as a secured party in a commercial credit transaction is not considered a debt collector.",
+            "citation": "15 U.S.C. 1692a(6)(F)(iv)",
+            "evidence": "concerns a debt obtained by such person as a secured party in a commercial credit transaction involving the creditor"
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "creditor",
+            "exception": "person who receives an assignment or transfer of a debt in default solely for the purpose of facilitating collection for another",
+            "example": null,
+            "action": null,
+            "statement": "A creditor is any person who offers or extends credit creating a debt or to whom a debt is owed, excluding those who receive a defaulted debt solely to facilitate collection for another.",
+            "citation": "15 U.S.C. 1692a(4)",
+            "evidence": "The term \"creditor\" means any person who offers or extends credit creating a debt or to whom a debt is owed, but such term does not include any person to the extent that he receives an assignment or transfer of a debt in default solely for the purpose of facilitating collection of such debt for another."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 6643
+    },
+    {
+      "topic": "communications",
+      "passage": "reg-f:1006.6",
+      "status": "ok",
+      "kept": 13,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not communicate with a consumer at any place the debt collector knows or should know is inconvenient to the consumer.",
+            "citation": "12 CFR 1006.6(b)(1)(ii)",
+            "evidence": [
+              "a debt collector must not communicate or attempt to communicate with a consumer in connection with the collection of any debt: (ii) At any unusual place, or at a place that the debt collector knows or should know is inconvenient to the consumer."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'a debt collector must not communicate or attempt to communicate with a consumer '"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "The prohibitions on inconvenient times, inconvenient places, attorney representation, and workplace contact do not apply when a court of competent jurisdiction grants express permission.",
+            "citation": "12 CFR 1006.6(b)(4)(ii)",
+            "evidence": [
+              "The prohibitions in paragraphs (b)(1) through (3) of this section do not apply when a debt collector communicates or attempts to communicate with a consumer in connection with the collection of any debt with: (ii) The express permission of a court of competent jurisdiction."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'The prohibitions in paragraphs (b)(1) through (3) of this section do not apply w'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "exception",
+            "statement": "After a consumer sends a cease communication notice, a debt collector may still communicate to notify the consumer that the debt collector or creditor may invoke specified remedies.",
+            "citation": "12 CFR 1006.6(c)(2)(ii)",
+            "evidence": [
+              "The prohibition in paragraph (c)(1) of this section does not apply when a debt collector communicates or attempts to communicate further with a consumer with respect to such debt: (ii) To notify the consumer that the debt collector or creditor may invoke specified remedies that the debt collector or creditor ordinarily invokes"
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'The prohibition in paragraph (c)(1) of this section does not apply when a debt c'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "exception",
+            "statement": "After a consumer sends a cease communication notice, a debt collector may still communicate to notify the consumer that the debt collector or creditor intends to invoke a specified remedy.",
+            "citation": "12 CFR 1006.6(c)(2)(iii)",
+            "evidence": [
+              "The prohibition in paragraph (c)(1) of this section does not apply when a debt collector communicates or attempts to communicate further with a consumer with respect to such debt: (iii) Where applicable, to notify the consumer that the debt collector or creditor intends to invoke a specified remedy."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'The prohibition in paragraph (c)(1) of this section does not apply when a debt c'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector may use an email address obtained from a creditor if the creditor obtained it from the consumer, used it to communicate about the account, the consumer did not ask the creditor to stop, the creditor sent a notice disclosing the transfer and opt-out instructions, the opt-out period of at least 35 days has expired without opt-out, and the email domain is available to the general public unless the debt collector knows the address is from the consumer's employer.",
+            "citation": "12 CFR 1006.6(d)(4)(ii)",
+            "evidence": [
+              "A creditor obtained the email address from the consumer; (B) The creditor used the email address to communicate with the consumer about the account and the consumer did not ask the creditor to stop using it; (C) Before the debt collector used the email address to communicate with the consumer about the debt, the creditor sent the consumer a written or electronic notice, to an address the creditor obtained from the consumer and used to communicate with the consumer about the account, that clearly and conspicuously disclosed: (1) That the debt has been or will be transferred to the debt collector; (2) The email address and the fact that the debt collector might use the email address to communicate with the consumer about the debt; (3) That, if others have access to the email address, then it is possible they may see the emails; (4) Instructions for a reasonable and simple method by which the consumer could opt out of such communications; and (5) The date by which the debt collector or the creditor must receive the consumer's request to opt out, which must be at least 35 days after the date the notice is sent; (D) The opt-out period provided under paragraph (d)(4)(ii)(C)(5) of this section has expired and the consumer has not opted out; and (E) The email address has a domain name that is available for use by the general public, unless the debt collector knows the address is provided by the consumer's employer."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A creditor obtained the email address from the consumer; (B) The creditor used t'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 6465
+    },
+    {
+      "topic": "communications",
+      "passage": "reg-f:comment-1006.6",
+      "status": "ok",
+      "kept": 44,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "If a consumer initiates a communication at a time or place previously designated as inconvenient, the debt collector may respond once through the same medium, but must not communicate further at that time or place until the consumer says it is no longer inconvenient.",
+            "citation": "comment 6(b)(1)-2",
+            "evidence": [
+              "If a consumer initiates a communication with a debt collector at a time or from a place that the consumer previously designated as inconvenient, the debt collector may respond once at that time or place through the same medium of communication used by the consumer. After that response, § 1006.6(b)(1) prohibits the debt collector from communicating or attempting to communicate further with the consumer at that time or place until the consumer conveys that the time or place is no longer inconvenient, unless an exception in § 1006.6(b)(4) applies."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'If a consumer initiates a communication with a debt collector at a time or from '"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "The opt-out notice must disclose a date by which the debt collector or creditor must receive the consumer's opt-out request, which must be at least 35 days after the notice is sent.",
+            "citation": "comment 6(d)(4)(ii)(C)(5)-1",
+            "evidence": [
+              "Under § 1006.6(d)(4)(ii)(C)(5), the notice must clearly and conspicuously disclose the date by which a debt collector or creditor must receive a consumer's request to opt out, which must be at least 35 days after the date the notice is sent."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'Under § 1006.6(d)(4)(ii)(C)(5), the notice must clearly and conspicuously disclo'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 29700
+    },
+    {
+      "topic": "communications",
+      "passage": "fdcpa:1692c",
+      "status": "ok",
+      "kept": 8,
+      "dropped": [],
+      "notes": [],
+      "tokens": 11151
+    },
+    {
+      "topic": "communications",
+      "passage": "cfpb-calls",
+      "status": "ok",
+      "kept": 16,
+      "dropped": [],
+      "notes": [
+        "removed citation '15 U.S.C. 1692d' from a guidance item",
+        "removed citation '12 CFR 1006.14(b)(1)' from a guidance item",
+        "removed citation '12 CFR 1006.14(b)(2)' from a guidance item"
+      ],
+      "tokens": 3390
+    },
+    {
+      "topic": "communications",
+      "passage": "cfpb-stop",
+      "status": "ok",
+      "kept": 18,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3331
+    },
+    {
+      "topic": "location",
+      "passage": "reg-f:1006.10",
+      "status": "ok",
+      "kept": 6,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1696
+    },
+    {
+      "topic": "location",
+      "passage": "reg-f:comment-1006.10",
+      "status": "ok",
+      "kept": 4,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2749
+    },
+    {
+      "topic": "location",
+      "passage": "fdcpa:1692b",
+      "status": "ok",
+      "kept": 7,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1767
+    },
+    {
+      "topic": "harassment",
+      "passage": "reg-f:1006.14",
+      "status": "ok",
+      "kept": 16,
+      "dropped": [],
+      "notes": [],
+      "tokens": 4017
+    },
+    {
+      "topic": "harassment",
+      "passage": "reg-f:comment-1006.14",
+      "status": "ok",
+      "kept": 18,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "Even if a debt collector does not exceed the call frequency limits, the presumption of compliance may be rebutted if the frequency and pattern of calls indicate intent to annoy, abuse, or harass.",
+            "citation": "comment 14(b)(2)(i)-2.i",
+            "evidence": [
+              "To rebut the presumption of compliance, it must be proven that a debt collector who did not place a telephone call in excess of either of the telephone call frequencies described in § 1006.14(b)(2)(i) nevertheless placed a telephone call or engaged a person in telephone conversation repeatedly or continuously with intent to annoy, abuse, or harass any person at the called number.",
+              "The considerations relevant to this factor include whether the debt collector placed telephone calls to a person in rapid succession (e.g., two unanswered telephone calls to the same telephone number within five minutes) or in a highly concentrated manner (e.g., seven telephone calls to the same telephone number within one day)."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'The considerations relevant to this factor include whether the debt collector pl'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "For purposes of the call frequency rules, conveying a ringless voicemail counts as placing a telephone call, but sending an electronic message such as a text message or email that may be received on a mobile telephone does not.",
+            "citation": "12 CFR 1006.14(b)",
+            "evidence": [
+              "For purposes of § 1006.14(b)(1) through (4), “placing a telephone call” includes conveying a ringless voicemail but does not include sending an electronic message (e.g., a text message or an email) that may be received on a mobile telephone."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'For purposes of § 1006.14(b)(1) through (4), “placing a telephone call” includes'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 13817
+    },
+    {
+      "topic": "harassment",
+      "passage": "fdcpa:1692d",
+      "status": "ok",
+      "kept": 7,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1561
+    },
+    {
+      "topic": "harassment",
+      "passage": "cfpb-calls",
+      "status": "ok",
+      "kept": 15,
+      "dropped": [],
+      "notes": [
+        "removed citation '15 U.S.C. 1692d(5)' from a guidance item",
+        "removed citation '12 CFR 1006.14(b)(2)(i)' from a guidance item",
+        "removed citation '12 CFR 1006.14(b)(2)(ii)' from a guidance item"
+      ],
+      "tokens": 3270
+    },
+    {
+      "topic": "false-representations",
+      "passage": "reg-f:1006.18",
+      "status": "ok",
+      "kept": 12,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that they operate or are employed by a consumer reporting agency.",
+            "citation": "12 CFR 1006.18(b)(1)(ii)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (ii) The debt collector operates or is employed by a consumer reporting agency, as defined by section 603(f) of the Fair Credit Reporting Act (15 U.S.C. 1681a(f))."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (ii) The debt collect'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that any individual is an attorney or that any communication is from an attorney.",
+            "citation": "12 CFR 1006.18(b)(1)(iii)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (iii) Any individual is an attorney or that any communication is from an attorney."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (iii) Any individual '"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that the consumer committed any crime or other conduct in order to disgrace the consumer.",
+            "citation": "12 CFR 1006.18(b)(1)(iv)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (iv) The consumer committed any crime or other conduct in order to disgrace the consumer."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (iv) The consumer com'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that a sale, referral, or other transfer of any interest in a debt will cause the consumer to lose any claim or defense to payment of the debt or become subject to any prohibited practice.",
+            "citation": "12 CFR 1006.18(b)(1)(v)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (v) A sale, referral, or other transfer of any interest in a debt causes or will cause the consumer to: (A) Lose any claim or defense to payment of the debt; or (B) Become subject to any practice prohibited by this part."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (v) A sale, referral,'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that accounts have been turned over to innocent purchasers for value.",
+            "citation": "12 CFR 1006.18(b)(1)(vi)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (vi) Accounts have been turned over to innocent purchasers for value."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (vi) Accounts have be'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that documents are legal process.",
+            "citation": "12 CFR 1006.18(b)(1)(vii)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (vii) Documents are legal process."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (vii) Documents are l'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that documents are not legal process forms or do not require action by the consumer.",
+            "citation": "12 CFR 1006.18(b)(1)(viii)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (viii) Documents are not legal process forms or do not require action by the consumer."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (viii) Documents are '"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent any services rendered, or compensation that may be lawfully received, for the collection of a debt.",
+            "citation": "12 CFR 1006.18(b)(2)(ii)",
+            "evidence": [
+              "A debt collector must not falsely represent: (ii) Any services rendered, or compensation that may be lawfully received, by any debt collector for the collection of a debt."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent: (ii) Any services rendered, or comp'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not communicate or threaten to communicate credit information that they know or should know is false, including the failure to communicate that a disputed debt is disputed.",
+            "citation": "12 CFR 1006.18(c)(2)",
+            "evidence": [
+              "A debt collector must not: (2) Communicate or threaten to communicate to any person credit information that the debt collector knows or should know is false, including the failure to communicate that a disputed debt is disputed."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not: (2) Communicate or threaten to communicate to any per'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not use or distribute any written communication that simulates or falsely represents to be a document authorized, issued, or approved by any court, official, or agency of the United States or any State, or that creates a false impression about its source, authorization, or approval.",
+            "citation": "12 CFR 1006.18(c)(3)",
+            "evidence": [
+              "A debt collector must not: (3) Use or distribute any written communication that simulates or that the debt collector falsely represents to be a document authorized, issued, or approved by any court, official, or agency of the United States or any State, or that creates a false impression about its source, authorization, or approval."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not: (3) Use or distribute any written communication that '"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not use any business, company, or organization name other than the true name of the debt collector's business, company, or organization.",
+            "citation": "12 CFR 1006.18(c)(4)",
+            "evidence": [
+              "A debt collector must not: (4) Use any business, company, or organization name other than the true name of the debt collector's business, company, or organization."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not: (4) Use any business, company, or organization name o'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 14980
+    },
+    {
+      "topic": "false-representations",
+      "passage": "reg-f:comment-1006.18",
+      "status": "ok",
+      "kept": 4,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2196
+    },
+    {
+      "topic": "false-representations",
+      "passage": "fdcpa:1692e",
+      "status": "ok",
+      "kept": 18,
+      "dropped": [],
+      "notes": [],
+      "tokens": 5646
+    },
+    {
+      "topic": "unfair-practices",
+      "passage": "reg-f:1006.22",
+      "status": "ok",
+      "kept": 14,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3340
+    },
+    {
+      "topic": "unfair-practices",
+      "passage": "reg-f:comment-1006.22",
+      "status": "ok",
+      "kept": 0,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A debt collector must not use any language or symbol, other than the debt collector's address, on any envelope when communicating with a consumer by mail.",
+            "citation": "comment 22(f)(2)-1",
+            "evidence": "Section 1006.22(f)(2) provides, in relevant part, that a debt collector must not use any language or symbol, other than the debt collector's address, on any envelope when communicating with a consumer by mail."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "exception",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "The restriction on envelope language or symbols does not include language and symbols that facilitate communications by mail, such as the debtor's name and address, postage, or the United States Postal Service's Intelligent Mail barcode.",
+            "citation": "comment 22(f)(2)-1",
+            "evidence": "For purposes of § 1006.22(f)(2), the phrase “language or symbol” does not include language and symbols that facilitate communications by mail, such as: The debtor's name and address; postage; language such as “forwarding and address correction requested”; and the United States Postal Service's Intelligent Mail barcode."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A debt collector is generally prohibited from communicating or attempting to communicate with a consumer by sending an email to an email address that the debt collector knows is provided to the consumer by the consumer's employer.",
+            "citation": "comment 22(f)(3)-1",
+            "evidence": "Section 1006.22(f)(3) generally prohibits a debt collector from communicating or attempting to communicate with a consumer by sending an email to an email address that the debt collector knows is provided to the consumer by the consumer's employer."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "exception",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "The prohibition on emailing an employer-provided email address does not apply if the consumer has used the email address to communicate with the debt collector about a debt, has provided prior consent directly to the debt collector, or the debt collector obtained the email address from a prior debt collector who satisfied certain conditions.",
+            "citation": "comment 22(f)(3)-1",
+            "evidence": "The prohibition does not apply if the debt collector sends the email to an email address described in § 1006.6(d)(4)(i) or (iii), which specifically contemplate debt collectors sending emails to any email address—including an email address that a debt collector knows is employer provided—if the consumer has used the email address to communicate with the debt collector about a debt (§ 1006.6(d)(4)(i)(A)), has provided prior consent directly to the debt collector to use the email address (§ 1006.6(d)(4)(i)(B)), or has obtained the email address from a prior debt collector who satisfied either § 1006.6(d)(4)(i) or (ii)."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A debt collector is prohibited from communicating or attempting to communicate with a person in connection with the collection of a debt through a social media platform if the communication is viewable by the general public or the person's social media contacts.",
+            "citation": "comment 22(f)(4)-1",
+            "evidence": "Section 1006.22(f)(4) prohibits a debt collector from communicating or attempting to communicate with a person in connection with the collection of a debt through a social media platform if the communication or attempt to communicate is viewable by the general public or the person's social media contacts."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "example",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A debt collector is prohibited from posting any message for a person on a social media web page in connection with the collection of a debt if that web page is viewable by the general public or the person's social media contacts.",
+            "citation": "comment 22(f)(4)-1",
+            "evidence": "For example, § 1006.22(f)(4) prohibits a debt collector from posting, in connection with the collection of a debt, any message for a person on a social media web page if that web page is viewable by the general public or the person's social media contacts."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "exception",
+            "applies_to": "debt collector",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A debt collector is not prohibited from sending a message to a person through a social media platform if the message is not viewable by the general public or the person's social media contacts.",
+            "citation": "comment 22(f)(4)-1",
+            "evidence": "Section 1006.22(f)(4) does not prohibit a debt collector from sending a message to a person if the message is not viewable by the general public or the person's social media contacts."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 3953
+    },
+    {
+      "topic": "unfair-practices",
+      "passage": "fdcpa:1692f",
+      "status": "ok",
+      "kept": 11,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2515
+    },
+    {
+      "topic": "time-barred",
+      "passage": "reg-f:1006.26",
+      "status": "ok",
+      "kept": 4,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1398
+    },
+    {
+      "topic": "other-practices",
+      "passage": "reg-f:1006.30",
+      "status": "ok",
+      "kept": 14,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3586
+    },
+    {
+      "topic": "other-practices",
+      "passage": "reg-f:comment-1006.30",
+      "status": "ok",
+      "kept": 13,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not sell, transfer for consideration, or place for collection a debt that the collector has been notified resulted from identity theft, as required by section 615(f)(1) of the Fair Credit Reporting Act.",
+            "citation": "15 U.S.C. 1681m(f)(1)",
+            "evidence": [
+              "Section 615(f)(1) of the Fair Credit Reporting Act (15 U.S.C. 1681m(f)(1)) states that no person shall sell, transfer for consideration, or place for collection a debt if such person has been notified under section 605B of the Fair Credit Reporting Act (15 U.S.C. 1681c-2) that the debt has resulted from identity theft."
+            ]
+          },
+          "reasons": [
+            "citation missing or unreadable: '15 U.S.C. 1681m(f)(1)'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 4093
+    },
+    {
+      "topic": "other-practices",
+      "passage": "fdcpa:1692i",
+      "status": "ok",
+      "kept": 1,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector suing to enforce an interest in real property securing a consumer's obligation must bring the action only in the judicial district or similar legal entity where the real property is located.",
+            "citation": "15 U.S.C. 1692i(a)(1)",
+            "evidence": [
+              "Any debt collector who brings any legal action on a debt against any consumer shall—(1) in the case of an action to enforce an interest in real property securing the consumer's obligation, bring such action only in a judicial district or similar legal entity in which such real property is located; or"
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'Any debt collector who brings any legal action on a debt against any consumer sh'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector suing on a debt that does not involve real property must bring the action only in the judicial district where the consumer signed the contract or where the consumer resides at the commencement of the action.",
+            "citation": "15 U.S.C. 1692i(a)(2)",
+            "evidence": [
+              "(2) in the case of an action not described in paragraph (1), bring such action only in the judicial district or similar legal entity—(A) in which such consumer signed the contract sued upon; or(B) in which such consumer resides at the commencement of the action."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: '(2) in the case of an action not described in paragraph (1), bring such action o'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 1119
+    },
+    {
+      "topic": "other-practices",
+      "passage": "fdcpa:1692j",
+      "status": "ok",
+      "kept": 0,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "Any person who designs, compiles, and furnishes forms",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "It is unlawful to design, compile, and furnish any form knowing that it would create the false belief in a consumer that a person other than the creditor is participating in the collection of a debt when they are not.",
+            "citation": "15 U.S.C. 1692j(a)",
+            "evidence": "It is unlawful to design, compile, and furnish any form knowing that such form would be used to create the false belief in a consumer that a person other than the creditor of such consumer is participating in the collection of or in an attempt to collect a debt such consumer allegedly owes such creditor, when in fact such person is not so participating."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "applies_to": "Any person who violates section 1692j",
+            "exception": null,
+            "example": null,
+            "action": null,
+            "statement": "A person who furnishes deceptive forms is liable to the same extent and in the same manner as a debt collector under section 1692k.",
+            "citation": "15 U.S.C. 1692j(b)",
+            "evidence": "Any person who violates this section shall be liable to the same extent and in the same manner as a debt collector is liable under section 1692k of this title for failure to comply with a provision of this subchapter."
+          },
+          "reasons": [
+            "invalid: Input should be a valid list"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 1429
+    },
+    {
+      "topic": "validation",
+      "passage": "reg-f:1006.34",
+      "status": "ok",
+      "kept": 36,
+      "dropped": [],
+      "notes": [],
+      "tokens": 9596
+    },
+    {
+      "topic": "validation",
+      "passage": "reg-f:comment-1006.34",
+      "status": "ok",
+      "kept": 30,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "Validation information includes the current amount of the debt, meaning the amount as of when the validation information is provided.",
+            "citation": "comment 1006.34(c)(2)(ix)-1",
+            "evidence": [
+              "Section 1006.34(c)(2)(ix) provides that validation information includes the current amount of the debt (i.e., the amount as of when the validation information is provided)."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'Section 1006.34(c)(2)(ix) provides that validation information includes the curr'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 11490
+    },
+    {
+      "topic": "validation",
+      "passage": "fdcpa:1692g",
+      "status": "ok",
+      "kept": 3,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must send a consumer a written notice containing the name of the creditor to whom the debt is owed within five days after the initial communication, unless the initial communication already contained this information or the consumer has paid the debt.",
+            "citation": "15 U.S.C. 1692g(a)(2)",
+            "evidence": [
+              "Within five days after the initial communication with a consumer in connection with the collection of any debt, a debt collector shall, unless the following information is contained in the initial communication or the consumer has paid the debt, send the consumer a written notice containing—\n\n(2) the name of the creditor to whom the debt is owed;"
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'Within five days after the initial communication with a consumer in connection w'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must send a consumer a written notice stating that unless the consumer disputes the validity of the debt within thirty days after receipt of the notice, the debt will be assumed to be valid by the debt collector.",
+            "citation": "15 U.S.C. 1692g(a)(3)",
+            "evidence": [
+              "Within five days after the initial communication with a consumer in connection with the collection of any debt, a debt collector shall, unless the following information is contained in the initial communication or the consumer has paid the debt, send the consumer a written notice containing—\n\n(3) a statement that unless the consumer, within thirty days after receipt of the notice, disputes the validity of the debt, or any portion thereof, the debt will be assumed to be valid by the debt collector;"
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'Within five days after the initial communication with a consumer in connection w'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must send a consumer a written notice stating that if the consumer disputes the debt in writing within thirty days, the debt collector will obtain verification of the debt or a copy of a judgment and mail a copy to the consumer.",
+            "citation": "15 U.S.C. 1692g(a)(4)",
+            "evidence": [
+              "Within five days after the initial communication with a consumer in connection with the collection of any debt, a debt collector shall, unless the following information is contained in the initial communication or the consumer has paid the debt, send the consumer a written notice containing—\n\n(4) a statement that if the consumer notifies the debt collector in writing within the thirty-day period that the debt, or any portion thereof, is disputed, the debt collector will obtain verification of the debt or a copy of a judgment against the consumer and a copy of such verification or judgment will be mailed to the consumer by the debt collector;"
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'Within five days after the initial communication with a consumer in connection w'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must send a consumer a written notice stating that upon the consumer's written request within thirty days, the debt collector will provide the name and address of the original creditor if different from the current creditor.",
+            "citation": "15 U.S.C. 1692g(a)(5)",
+            "evidence": [
+              "Within five days after the initial communication with a consumer in connection with the collection of any debt, a debt collector shall, unless the following information is contained in the initial communication or the consumer has paid the debt, send the consumer a written notice containing—\n\n(5) a statement that, upon the consumer's written request within the thirty-day period, the debt collector will provide the consumer with the name and address of the original creditor, if different from the current creditor."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'Within five days after the initial communication with a consumer in connection w'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 6523
+    },
+    {
+      "topic": "validation",
+      "passage": "cfpb-validation",
+      "status": "ok",
+      "kept": 16,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2331
+    },
+    {
+      "topic": "disputes",
+      "passage": "reg-f:1006.38",
+      "status": "ok",
+      "kept": 9,
+      "dropped": [],
+      "notes": [],
+      "tokens": 6946
+    },
+    {
+      "topic": "disputes",
+      "passage": "reg-f:comment-1006.38",
+      "status": "ok",
+      "kept": 18,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3730
+    },
+    {
+      "topic": "disputes",
+      "passage": "fdcpa:1692g",
+      "status": "ok",
+      "kept": 15,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3928
+    },
+    {
+      "topic": "disputes",
+      "passage": "fdcpa:1692h",
+      "status": "ok",
+      "kept": 2,
+      "dropped": [],
+      "notes": [],
+      "tokens": 807
+    },
+    {
+      "topic": "disputes",
+      "passage": "cfpb-dispute",
+      "status": "ok",
+      "kept": 13,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2515
+    },
+    {
+      "topic": "disclosures",
+      "passage": "reg-f:1006.42",
+      "status": "ok",
+      "kept": 3,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1495
+    },
+    {
+      "topic": "disclosures",
+      "passage": "reg-f:comment-1006.42",
+      "status": "ok",
+      "kept": 6,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "In determining whether a debt collector complied with the actual notice requirement, a relevant factor is whether the debt collector identified the purpose of the communication by including in the subject line of an electronic communication the name of the creditor and one additional piece of information identifying the debt other than the amount.",
+            "citation": "comment 42(a)(1)-1.i",
+            "evidence": [
+              "In determining whether a debt collector has complied with this requirement, relevant factors include whether the debt collector: Identified the purpose of the communication by including, in the subject line of an electronic communication transmitting the disclosure, the name of the creditor to whom the debt currently is owed or allegedly is owed and one additional piece of information identifying the debt, other than the amount, such as a truncated account number; the name of the original creditor; the name of any store brand associated with the debt; the date of sale of a product or service giving rise to the debt; the physical address of service; and the billing or mailing address on the account;"
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'In determining whether a debt collector has complied with this requirement, rele'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 2549
+    },
+    {
+      "topic": "remedies",
+      "passage": "fdcpa:1692k",
+      "status": "ok",
+      "kept": 11,
+      "dropped": [],
+      "notes": [],
+      "tokens": 4931
+    }
+  ]
+}
