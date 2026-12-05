@@ -35,7 +35,7 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py314"
-src = ["app", "evals", "tests"]
+src = ["app", "evals", "knowledge", "tests"]
 
 [tool.ruff.lint]
 select = [
@@ -62,7 +62,7 @@ select = [
 ignore = ["TRY003"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "evals"]
+known-first-party = ["app", "evals", "knowledge"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR2004"]  # assert and magic numbers are fine in tests
@@ -70,7 +70,7 @@ known-first-party = ["app", "evals"]
 # --- Types ------------------------------------------------------------------
 
 [tool.pyright]
-include = ["app", "evals", "tests"]
+include = ["app", "evals", "knowledge", "tests"]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
 venvPath = "."
@@ -81,7 +81,7 @@ venv = ".venv"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = ["-ra", "--strict-markers", "--strict-config", "--cov=app", "--cov=evals", "--cov-report=term-missing"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--cov=app", "--cov=evals", "--cov=knowledge", "--cov-report=term-missing"]
 filterwarnings = [
     # langsmith (pulled in by langchain-core) calls an asyncio function deprecated in 3.14
     "ignore:'asyncio.iscoroutinefunction' is deprecated:DeprecationWarning:langsmith",
