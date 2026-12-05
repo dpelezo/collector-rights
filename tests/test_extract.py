@@ -286,3 +286,46 @@ def test_run_cli_needs_a_model(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(name, raising=False)
     with pytest.raises(LLMError):
         x.main(["run", "--topic", "remedies"])
+
+
+# ---- quotes joined from a list, and single-string evidence ----------------------------
+
+LEAD_IN = "A debt collector must not falsely represent or imply that:"
+ITEM_III = "(iii) Any individual is an attorney or that any communication is from an attorney."
+FALSE_REPS = x.Topic("false-representations", "False statements", ("reg-f:1006.18",))
+
+
+async def test_a_quote_joining_a_lead_in_to_a_list_item_is_kept_and_noted() -> None:
+    joined = item(
+        "A collector must not pretend to be a lawyer.",
+        "12 CFR 1006.18(b)(1)(iii)",
+        [f"{LEAD_IN} {ITEM_III}"],
+    )
+    p = passages()["reg-f:1006.18"]
+    items, report = await x.extract_one(ScriptedModel(reply(joined)), NO_CACHE, FALSE_REPS, p)
+    assert len(items) == 1
+    assert "joined from 2 parts" in report.notes[0]
+
+
+def test_a_join_cant_drop_words_from_inside_a_sentence() -> None:
+    text = x.norm(passages()["reg-f:1006.6"].text)
+    dropped_not = "a debt collector must communicate or attempt to communicate with a consumer"
+    assert x.locate(x.norm(dropped_not), text) is None
+
+
+def test_a_join_needs_every_part_to_be_long_and_close() -> None:
+    text = "the first part of the list: (a) apples are red. " + "x" * 700 + " (b) pears are green."
+    assert x.locate("the first part of the list: (a) apples are red.", text) is not None
+    assert x.locate("the first part of the list: (b) pears are green.", text) is None  # too far
+    assert x.locate("the first part of the list: (b) pears", text) is None  # part too short
+
+
+def test_spaces_inside_brackets_are_ignored() -> None:
+    assert x.norm("a message ( e.g., a text )") == x.norm("a message (e.g., a text)")
+
+
+async def test_a_single_quote_given_as_a_string_is_read_as_a_list() -> None:
+    entry: dict[str, Any] = {**item(), "evidence": CALL_TIMES}
+    items, report = await one(ScriptedModel(reply(entry)))
+    assert items[0].evidence == [CALL_TIMES]
+    assert "as a list of one" in report.notes[0]
