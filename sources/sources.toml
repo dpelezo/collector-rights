@@ -30,18 +30,6 @@ kind = "html"
 min_chars = 1500
 
 [[source]]
-id = "cfpb-rule"
-title = "Understand how the CFPB's Debt Collection Rule impacts you"
-publisher = "Consumer Financial Protection Bureau"
-url = "https://www.consumerfinance.gov/about-us/blog/understand-how-cfpb-debt-collection-rule-impacts-you/"
-kind = "html"
-min_chars = 3000
-
-# The FTC's Debt Collection FAQs (consumer.ftc.gov) answered our fetcher with a 403 block page
-# (run 47500190994); we don't work around bot protection. The CFPB answers below cover the same
-# ground: disputes, stopping contact and validation notices.
-
-[[source]]
 id = "cfpb-dispute"
 title = "Can a debt collector still collect a debt after I've disputed it?"
 publisher = "Consumer Financial Protection Bureau"
