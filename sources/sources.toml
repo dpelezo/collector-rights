@@ -1,0 +1,46 @@
+# The documents the agent's knowledge comes from (#125). Each is a US government work or an
+# edict of government, so its text is committed as a frozen snapshot under sources/.
+# Fetch with the "fetch sources" workflow; `python -m knowledge.sources check` verifies them.
+#
+# Law is pinned to dated editions (GovInfo), so a snapshot is reproducible; guidance pages
+# are fetched as they are and dated in the manifest.
+
+[[source]]
+id = "reg-f"
+title = "Regulation F, 12 CFR part 1006, with Supplement I (official interpretations)"
+publisher = "Consumer Financial Protection Bureau, via GovInfo (CFR 2024 edition)"
+url = "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+kind = "xml"
+min_chars = 50000
+
+[[source]]
+id = "fdcpa"
+title = "Fair Debt Collection Practices Act, 15 U.S.C. 1692-1692p"
+publisher = "Office of the Law Revision Counsel, via GovInfo (U.S. Code 2023 edition)"
+url = "https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap41-subchapV.htm"
+kind = "html"
+min_chars = 20000
+
+[[source]]
+id = "cfpb-calls"
+title = "When and how often can a debt collector call me on the phone?"
+publisher = "Consumer Financial Protection Bureau"
+url = "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/"
+kind = "html"
+min_chars = 1500
+
+[[source]]
+id = "cfpb-rule"
+title = "Understand how the CFPB's Debt Collection Rule impacts you"
+publisher = "Consumer Financial Protection Bureau"
+url = "https://www.consumerfinance.gov/about-us/blog/understand-how-cfpb-debt-collection-rule-impacts-you/"
+kind = "html"
+min_chars = 3000
+
+[[source]]
+id = "ftc-faqs"
+title = "Debt Collection FAQs"
+publisher = "Federal Trade Commission (Source: United States Federal Trade Commission, www.ftc.gov)"
+url = "https://consumer.ftc.gov/articles/debt-collection-faqs"
+kind = "html"
+min_chars = 3000
