@@ -1,0 +1,29 @@
+# Secrets: copy .env.example to .env and fill it in; .env never leaves your machine.
+.env
+.env.*
+!.env.example
+
+# Python and uv
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Local eval runs (record results by hand in evals/results/README.md)
+.eval-runs/
+.eval-runs-summary.txt
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
