@@ -36,6 +36,40 @@ jobs:
       - name: Unit tests (coverage floor 80%)
         run: uv run pytest -m unit --cov-fail-under=80
 
+# >>> recipe: postgres
+  integration:
+    name: Postgres integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: launchpad
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: launchpad
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U launchpad"
+          --health-interval 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install (fails if uv.lock is out of date)
+        run: uv sync --locked
+      - name: Integration tests against Postgres
+        env:
+          DATABASE_URL: postgresql://launchpad:ci-only-not-a-secret@localhost:5432/launchpad
+        run: uv run pytest -m integration --no-cov
+
+# <<< recipe: postgres
   image:
     name: image and docker compose
     runs-on: ubuntu-latest
@@ -48,6 +82,11 @@ jobs:
         run: |
           {
             echo "# CI only, never a real secret"
+            # >>> recipe: postgres
+            echo "POSTGRES_USER=launchpad"
+            echo "POSTGRES_PASSWORD=ci-only-not-a-secret"
+            echo "POSTGRES_DB=launchpad"
+            # <<< recipe: postgres
           } > .env
       - name: Build and start, waiting for health checks
         run: docker compose up --build --detach --wait --wait-timeout 120
@@ -62,6 +101,10 @@ jobs:
             sleep 2
           done
           exit 1
+# >>> recipe: postgres
+      - name: The checkpointer is Postgres
+        run: curl --fail --silent http://localhost:8000/ready | grep -q '"checkpointer":"postgres"'
+# <<< recipe: postgres
       - name: Logs on failure
         if: failure()
         run: docker compose logs
