@@ -1,10 +1,42 @@
 services:
+# >>> recipe: postgres
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-launchpad}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+
+# <<< recipe: postgres
   api:
     build: .
     env_file: .env
+# >>> recipe: postgres
+    environment:
+      # The pool and the LangGraph checkpointer (app/db.py) use the compose Postgres.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-launchpad}
+# <<< recipe: postgres
     ports:
       - "8000:8000"
+# >>> recipe: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+# <<< recipe: postgres
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s
       retries: 5
+# >>> recipe: postgres
+
+volumes:
+  pgdata:
+# <<< recipe: postgres

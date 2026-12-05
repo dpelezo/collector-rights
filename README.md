@@ -29,6 +29,9 @@ uv run python -m app.mcp_server            # the same read-only tools over MCP (
 <!-- <<< recipe: demo -->
 `/health` answers as soon as the process is up; `/ready` says when warm-up has finished and whether steps are saved to Postgres.
 
+<!-- >>> recipe: postgres -->
+With `DATABASE_URL` set, every `/chat` run is checkpointed under a `thread_id` that the reply returns ([`app/db.py`](app/db.py), [`app/runtime.py`](app/runtime.py)); without it, the agent runs without a checkpointer.
+<!-- <<< recipe: postgres -->
 
 <!-- >>> recipe: guards -->
 **Guards** ([`app/guards.py`](app/guards.py)): `/chat` refuses with a fixed message once a visitor sends more than `RATE_LIMIT_PER_MINUTE` messages a minute (default 10), or once today's spend reaches `DAILY_CAP_USD`. Spend is priced per input and output token from `PRICE_INPUT_USD_PER_MTOK` and `PRICE_OUTPUT_USD_PER_MTOK`, kept per UTC day in Postgres so a restart doesn't reset it, and starts again at midnight UTC. The cap and prices are required: without them `/chat` won't run.

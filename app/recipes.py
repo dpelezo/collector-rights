@@ -11,6 +11,11 @@ from app.hooks import Recipe
 
 RECIPES: list[Recipe] = []
 
+# >>> recipe: postgres
+from app import db  # noqa: E402
+
+RECIPES.append(db.RECIPE)
+# <<< recipe: postgres
 # >>> recipe: tracing
 from app import tracing  # noqa: E402
 

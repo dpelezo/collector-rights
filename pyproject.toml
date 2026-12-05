@@ -9,12 +9,18 @@ dependencies = [
     "fastapi>=0.135,<1",
     "httpx>=0.28.1,<1",
     "langgraph>=1.1,<2",
+    # >>> recipe: postgres
+    "langgraph-checkpoint-postgres>=3.2.1,<4",
+    # <<< recipe: postgres
     "mcp>=2.3,<3",
     "opentelemetry-api>=1.46.1,<2",
     # >>> recipe: tracing
     "opentelemetry-exporter-otlp-proto-http>=1.46.1,<2",
     "opentelemetry-sdk>=1.46.1,<2",
     # <<< recipe: tracing
+    # >>> recipe: postgres
+    "psycopg[binary,pool]>=3.3.9,<4",
+    # <<< recipe: postgres
     "pydantic>=2.12,<3",
     "uvicorn>=0.44,<1",
 ]
