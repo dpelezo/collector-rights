@@ -132,7 +132,7 @@ _REG = re.compile(
     r"(?:12\s*c\.?\s*f\.?\s*r\.?\s*)?(?:part\s*)?§*\s*(1006\.\d+((?:\([a-z0-9]+\))*))", re.I
 )
 _USC = re.compile(r"(?:15\s*u\.?\s*s\.?\s*c\.?\s*)?§*\s*(1692[a-p]?((?:\([a-z0-9]+\))*))", re.I)
-_COMMENT = re.compile(r"comment\s*(\d+\([a-z]\)(?:\(\d+\))*-\d+(?:\.[a-z]+)?)", re.I)
+_COMMENT = re.compile(r"comment\s*(\d+\([a-z]\)(?:\([0-9a-z]+\))*-\d+(?:\.[a-z]+)?)", re.I)
 
 
 def norm_citation(citation: str) -> str | None:
