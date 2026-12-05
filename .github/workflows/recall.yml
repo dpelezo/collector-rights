@@ -1,0 +1,49 @@
+name: extraction recall
+
+# Paid: the judge's calls for extraction recall (#126), against the approved catalog and
+# the extraction results on the chosen branch. Runs only when started from the Actions
+# tab, with a token budget. Results are printed in the log; nothing is pushed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch with the extraction results (knowledge/extracted/)
+        required: true
+      command:
+        description: score, or check-judge to measure agreement with the hand labels
+        type: choice
+        options: [score, check-judge]
+        default: score
+      judge:
+        description: chat:<model id>, a different model from the one that extracted
+        required: true
+      budget:
+        description: Token budget for the judge, prompt + completion
+        default: "200000"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  recall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - name: Install (fails if uv.lock is out of date)
+        run: uv sync --locked
+      - name: Recall
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          COMMAND: ${{ inputs.command }}
+          JUDGE: ${{ inputs.judge }}
+          BUDGET: ${{ inputs.budget }}
+        run: uv run python -m evals.recall "$COMMAND" --judge "$JUDGE" --budget "$BUDGET"
