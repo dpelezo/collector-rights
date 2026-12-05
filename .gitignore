@@ -27,3 +27,6 @@ coverage.xml
 .DS_Store
 .idea/
 .vscode/
+
+# Extraction reply cache (knowledge/extract.py)
+.cache/

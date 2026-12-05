@@ -1,0 +1,69 @@
+name: extract knowledge
+
+# Paid: one model call per (topic, passage) in knowledge/topics.toml (#126). Runs only when
+# started from the Actions tab, with a hard token budget. It never touches main: the items,
+# the run report and the recorded replies go to a new branch, extract/run-<run id>, and a
+# person opens a pull request from it. The recording lets anyone replay the run for free.
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Model id (OpenRouter)
+        default: z-ai/glm-5.2
+        required: true
+      budget:
+        description: Token budget, prompt + completion, for the whole run
+        default: "500000"
+        required: true
+      topics:
+        description: Topic ids separated by spaces; empty for all
+        default: ""
+        required: false
+
+permissions: {}
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # to push the extract/run-<id> branch, never main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - name: Install (fails if uv.lock is out of date)
+        run: uv sync --locked
+      - name: Extract
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_MODEL: ${{ inputs.model }}
+          LLM_TOKEN_BUDGET: ${{ inputs.budget }}
+          LLM_RECORDING: record
+          LLM_RECORDING_PATH: knowledge/extracted/recording.jsonl
+          TOPICS: ${{ inputs.topics }}
+        run: |
+          mkdir -p knowledge/extracted
+          rm -f knowledge/extracted/recording.jsonl
+          args=()
+          for topic in $TOPICS; do args+=(--topic "$topic"); done
+          uv run python -m knowledge.extract run --no-cache "${args[@]}"
+      - name: Re-check the saved items
+        run: uv run python -m knowledge.extract check
+      - name: Push the results to their own branch, for review
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          branch="extract/run-$RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$branch"
+          git add knowledge/extracted/
+          git commit --message "knowledge: extraction run $RUN_ID"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
