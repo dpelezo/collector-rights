@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brightpath Outfitters support: a measured demo agent</title>
+<style>
+  :root {
+    --paper: #f4f6f3;
+    --card: #ffffff;
+    --ink: #1c2621;
+    --muted: #55655c;
+    --line: #cbd5ce;
+    --pine: #1f5f4a;
+    --pine-soft: #e4efe9;
+    --notice: #7a4300;
+    --notice-soft: #fbf1e1;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 9rem; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .5rem; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 0 0 1.75rem; max-width: 38rem; }
+  .lede a, footer a { color: var(--pine); }
+  .who { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-bottom: 1.5rem; }
+  .who label { display: grid; gap: .3rem; font-weight: 600; font-size: .95rem; }
+  select, textarea, button { font: inherit; color: inherit; }
+  select {
+    padding: .5rem .6rem; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--card); min-width: 17rem;
+  }
+  .try {
+    border: 1px solid var(--pine); background: transparent; color: var(--pine);
+    border-radius: var(--radius); padding: .5rem .8rem; cursor: pointer;
+  }
+  .try[hidden] { display: none; }
+  #log { display: grid; gap: 1rem; }
+  .msg { padding: .85rem 1rem; border-radius: var(--radius); max-width: 92%; }
+  .msg.you { justify-self: end; background: var(--pine); color: #fff; }
+  .msg.agent { background: var(--card); border: 1px solid var(--line); }
+  .msg.notice { background: var(--notice-soft); color: var(--notice); border: 1px solid #e8cfa6; }
+  .msg p { margin: 0; white-space: pre-wrap; }
+  details { margin-top: .7rem; border-top: 1px solid var(--line); padding-top: .55rem; }
+  summary { cursor: pointer; color: var(--pine); font-size: .92rem; font-weight: 600; }
+  ol.trail { margin: .55rem 0 0; padding-left: 1.3rem; font-size: .92rem; color: var(--muted); }
+  ol.trail li { margin: .2rem 0; }
+  ol.trail strong { color: var(--ink); font-weight: 600; }
+  .pause {
+    margin-top: .6rem; font-size: .92rem; background: var(--pine-soft);
+    border-radius: 6px; padding: .45rem .6rem;
+  }
+  form {
+    position: fixed; inset: auto 0 0 0; background: var(--paper);
+    border-top: 1px solid var(--line); padding: .9rem 1.25rem 1.1rem;
+  }
+  .compose { max-width: 46rem; margin: 0 auto; display: flex; gap: .6rem; }
+  textarea {
+    flex: 1; resize: none; min-height: 2.9rem; max-height: 8rem; padding: .65rem .75rem;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--card);
+  }
+  .send {
+    border: 0; border-radius: var(--radius); background: var(--pine); color: #fff;
+    padding: 0 1.2rem; cursor: pointer; font-weight: 600;
+  }
+  .send:disabled { opacity: .55; cursor: wait; }
+  :focus-visible { outline: 3px solid #e0a33a; outline-offset: 2px; }
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: .9rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .msg { animation: arrive .18s ease-out; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(4px); } }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Brightpath Outfitters support</h1>
+  <p class="lede">
+    A demo agent for a fictional outdoor store. Code checks every answer before you see it:
+    it only cites real policies, only shares an order with the customer who placed it, and
+    sends cancellations to a person. Open "How it answered" under any reply to see what it
+    looked up. Its accuracy is measured on cases it never saw:
+    <a href="https://github.com/dpelezo/agent-launchpad#the-example-agent-in-numbers">the numbers</a>.
+  </p>
+
+  <div class="who">
+    <label>Signed in as
+      <select id="customer">
+        <option value="">Not signed in</option>
+      </select>
+    </label>
+    <button type="button" class="try" id="try" hidden></button>
+  </div>
+
+  <div id="log" aria-live="polite"></div>
+
+  <footer>
+    Every name, email and order here is made up. A daily spending cap and a per-visitor rate
+    limit protect this demo; when one is reached you'll see a message saying so.
+    <a href="https://github.com/dpelezo/agent-launchpad">Source on GitHub</a>.
+  </footer>
+</main>
+
+<form id="form">
+  <div class="compose">
+    <label for="message" class="visually-hidden" style="position:absolute;left:-9999px">Your message</label>
+    <textarea id="message" name="message" maxlength="2000" rows="1"
+      placeholder="Ask about an order or a store policy" required></textarea>
+    <button class="send" id="send" type="submit">Send</button>
+  </div>
+</form>
+
+<script>
+const log = document.getElementById("log");
+const customer = document.getElementById("customer");
+const tryButton = document.getElementById("try");
+const form = document.getElementById("form");
+const message = document.getElementById("message");
+const send = document.getElementById("send");
+let samples = [];
+
+const ROUTES = {
+  order_status: "answered about an order",
+  return_eligibility: "checked whether it can be returned",
+  policy: "answered from store policy",
+  needs_approval: "sent a change to a person for approval",
+  not_found: "found no matching order for this customer",
+  out_of_scope: "declined: not about this store's orders or policies",
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function add(node) {
+  log.append(node);
+  node.scrollIntoView({ block: "end", behavior: "smooth" });
+}
+
+function trail(reply) {
+  const steps = el("ol", "trail");
+  for (const call of reply.tool_calls || []) {
+    const li = el("li");
+    li.append("Looked up ", el("strong", "", call.args.order_id || "an order"));
+    steps.append(li);
+  }
+  const routed = el("li");
+  routed.append("Then ", el("strong", "", ROUTES[reply.route] || reply.route));
+  steps.append(routed);
+  const cited = el("li");
+  cited.append(
+    reply.citations.length ? "Cited " : "Cited nothing",
+    el("strong", "", reply.citations.join(", "))
+  );
+  steps.append(cited);
+  return steps;
+}
+
+function showReply(reply) {
+  const box = el("div", "msg agent");
+  box.append(el("p", "", reply.reply));
+  const more = el("details");
+  more.append(el("summary", "", "How it answered"), trail(reply));
+  box.append(more);
+  if (reply.route === "needs_approval" && reply.thread_id) {
+    box.append(el("div", "pause",
+      "Paused for a person: nothing changes until a support agent approves it."));
+  }
+  add(box);
+}
+
+async function ask(text) {
+  add(el("div", "msg you", text));
+  send.disabled = true;
+  try {
+    const response = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, email: customer.value || null }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (response.ok) {
+      showReply(body);
+    } else {
+      const detail = typeof body.detail === "string" ? body.detail : "Something went wrong.";
+      add(el("div", "msg notice", detail));
+    }
+  } catch {
+    add(el("div", "msg notice", "The demo couldn't be reached. Please try again shortly."));
+  } finally {
+    send.disabled = false;
+    message.focus();
+  }
+}
+
+function updateTry() {
+  const sample = samples.find((s) => s.email === customer.value);
+  tryButton.hidden = !sample;
+  if (sample) tryButton.textContent = `Try: "${sample.try_asking}"`;
+}
+
+customer.addEventListener("change", updateTry);
+tryButton.addEventListener("click", () => {
+  const sample = samples.find((s) => s.email === customer.value);
+  if (sample) ask(sample.try_asking);
+});
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = message.value.trim();
+  if (!text || send.disabled) return;
+  message.value = "";
+  ask(text);
+});
+message.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+fetch("/demo/customers")
+  .then((r) => r.json())
+  .then((list) => {
+    samples = list;
+    for (const s of samples) {
+      customer.append(new Option(`${s.email} (${s.order_id})`, s.email));
+    }
+    customer.value = samples[0]?.email || "";
+    updateTry();
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>

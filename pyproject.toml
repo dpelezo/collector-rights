@@ -1,0 +1,98 @@
+[project]
+name = "collector-rights"
+version = "0.0.0"
+description = "The example agent that agent-launchpad generates: a question-answering agent with one read-only tool, an eval, guards and a console."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.135,<1",
+    "httpx>=0.28.1,<1",
+    "langgraph>=1.1,<2",
+    "mcp>=2.3,<3",
+    "opentelemetry-api>=1.46.1,<2",
+    # >>> recipe: tracing
+    "opentelemetry-exporter-otlp-proto-http>=1.46.1,<2",
+    "opentelemetry-sdk>=1.46.1,<2",
+    # <<< recipe: tracing
+    "pydantic>=2.12,<3",
+    "uvicorn>=0.44,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+# --- Lint and format -------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["app", "evals", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "C4",       # comprehensions
+    "RET",      # return statements
+    "ARG",      # unused arguments
+    "PT",       # pytest style
+    "N",        # naming
+    "S",        # bandit security checks
+    "BLE",      # blind except
+    "TRY",      # exception handling
+    "PL",       # pylint
+    "ERA",      # commented-out code
+    "RUF",      # ruff-specific
+]
+# Error messages here are written for the reader on purpose; one exception class per message
+# would hide them, not improve them.
+ignore = ["TRY003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "evals"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"]  # assert and magic numbers are fine in tests
+
+# --- Types ------------------------------------------------------------------
+
+[tool.pyright]
+include = ["app", "evals", "tests"]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+# --- Tests ------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--cov=app", "--cov=evals", "--cov-report=term-missing"]
+filterwarnings = [
+    # langsmith (pulled in by langchain-core) calls an asyncio function deprecated in 3.14
+    "ignore:'asyncio.iscoroutinefunction' is deprecated:DeprecationWarning:langsmith",
+    # fastapi's own telemetry module imports an OpenTelemetry module deprecated in 1.46
+    "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning:fastapi",
+]
+markers = [
+    "unit: fast tests with no network and no database",
+    "integration: tests against real services such as Postgres",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app", "evals"]
