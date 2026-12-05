@@ -50,6 +50,9 @@ def reply(text: str, *citations: str, route: rights.Route = RULE) -> rights.Repl
         ("15 U.S.C. 1692c(a)(1)", "15usc1692c(a)(1)"),
         ("15 USC §1692c(a)(1)", "15usc1692c(a)(1)"),
         ("comment 6(b)(1)-2", "comment6(b)(1)-2"),
+        ("comment 6(b)(1)(i)-1", "comment6(b)(1)(i)-1"),
+        ("Comment 6(d)(4)(ii)(C)-1", "comment6(d)(4)(ii)(c)-1"),
+        ("comment 34(d)(3)(iv)(A)-1", "comment34(d)(3)(iv)(a)-1"),
         ("the FDCPA", None),
     ],
 )
