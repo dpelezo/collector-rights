@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: lint, types, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install (fails if uv.lock is out of date)
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Types (Pyright strict)
+        run: uv run pyright
+      - name: Unit tests (coverage floor 80%)
+        run: uv run pytest -m unit --cov-fail-under=80
+
+  image:
+    name: image and docker compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Throwaway .env for this run only
+        run: |
+          {
+            echo "# CI only, never a real secret"
+          } > .env
+      - name: Build and start, waiting for health checks
+        run: docker compose up --build --detach --wait --wait-timeout 120
+      - name: The API answers
+        run: curl --fail --silent --show-error http://localhost:8000/health
+      - name: Warm-up finishes
+        run: |
+          for _ in $(seq 1 30); do
+            body=$(curl --fail --silent http://localhost:8000/ready) || body=""
+            echo "$body"
+            case "$body" in *'"ready":true'*) exit 0 ;; esac
+            sleep 2
+          done
+          exit 1
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes
