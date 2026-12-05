@@ -1,8 +1,8 @@
 name: fetch sources
 
-# Fetches the documents in sources/sources.toml and uploads the snapshots and manifest as an
-# artifact. It never commits: a person reads the artifact, and the snapshots arrive in their
-# own pull request (#125). Run it from the Actions tab.
+# Fetches the documents in sources/sources.toml and pushes the snapshots and manifest to a new
+# branch, snapshots/run-<run id>. It never touches main: a person opens a pull request from
+# that branch and reviews it (#125). Run it from the Actions tab.
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write # to push the snapshots/run-<id> branch, never main
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,10 +26,16 @@ jobs:
         run: uv sync --locked
       - name: Fetch and check each source
         run: uv run python -m knowledge.sources fetch
-      - name: Snapshots and manifest, for review
+      - name: Push the snapshots to their own branch, for review
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: sources
-          path: sources/
-          if-no-files-found: error
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          branch="snapshots/run-$RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$branch"
+          git add sources/
+          git commit --message "sources: snapshots from fetch run $RUN_ID"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"

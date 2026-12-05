@@ -37,10 +37,30 @@ url = "https://www.consumerfinance.gov/about-us/blog/understand-how-cfpb-debt-co
 kind = "html"
 min_chars = 3000
 
+# The FTC's Debt Collection FAQs (consumer.ftc.gov) answered our fetcher with a 403 block page
+# (run 47500190994); we don't work around bot protection. The CFPB answers below cover the same
+# ground: disputes, stopping contact and validation notices.
+
 [[source]]
-id = "ftc-faqs"
-title = "Debt Collection FAQs"
-publisher = "Federal Trade Commission (Source: United States Federal Trade Commission, www.ftc.gov)"
-url = "https://consumer.ftc.gov/articles/debt-collection-faqs"
+id = "cfpb-dispute"
+title = "Can a debt collector still collect a debt after I've disputed it?"
+publisher = "Consumer Financial Protection Bureau"
+url = "https://www.consumerfinance.gov/ask-cfpb/can-debt-collector-still-collect-a-debt-after-ive-disputed-it-en-338/"
 kind = "html"
-min_chars = 3000
+min_chars = 1500
+
+[[source]]
+id = "cfpb-stop"
+title = "How do I get a debt collector to stop calling or contacting me?"
+publisher = "Consumer Financial Protection Bureau"
+url = "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+kind = "html"
+min_chars = 1500
+
+[[source]]
+id = "cfpb-validation"
+title = "What information does a debt collector have to give me about a debt they're trying to collect from me?"
+publisher = "Consumer Financial Protection Bureau"
+url = "https://www.consumerfinance.gov/ask-cfpb/sample-letter-for-disputing-a-debt-en-331/"
+kind = "html"
+min_chars = 1500
