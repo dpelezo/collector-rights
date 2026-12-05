@@ -38,12 +38,20 @@ from app.llm import BudgetExceededError, ChatClient, LLMError, Reply
 from evals.rights import norm_citation, norm_text, section_of
 from knowledge.passages import ROOT, Passage, passages
 
-PROMPT_VERSION = "extract-1"
+PROMPT_VERSION = "extract-1"  # the prompt, not the checks: replay still matches
 TOPICS = Path(__file__).parent / "topics.toml"
 OUT = Path(__file__).parent / "extracted"
 CACHE = ROOT / ".cache" / "extract"
 MAX_TOKENS = 6000
 MIN_QUOTE = 20  # characters, after normalising: shorter quotes prove nothing
+# A quote may join verbatim parts of a list in order, as when a model joins a list's
+# lead-in ("must not falsely represent or imply that:") to one of its items ("(iii) Any
+# individual is an attorney"). A seam is allowed only there: the part before it ends with
+# ":", ";" or a dash, or the part after it starts with a list marker such as "(iii)". So
+# a join can't drop words from inside a sentence, such as a "not". Each part is at least
+# MIN_QUOTE characters and starts within MAX_GAP characters of the previous one's end.
+MAX_PARTS = 5
+MAX_GAP = 600
 
 
 class Kind(StrEnum):
@@ -134,15 +142,74 @@ def _cited_section(canonical: str) -> str:
     return section_of(canonical).removeprefix("12cfr").removeprefix("15usc")
 
 
+def norm(text: str) -> str:
+    """norm_text, plus "( e.g." read as "(e.g.": PDF and HTML text breaks lines there."""
+    return re.sub(r"\s+\)", ")", re.sub(r"\(\s+", "(", norm_text(text)))
+
+
+_SEAM_END = (":", ";", "\u2014", "-")
+_MARKER = re.compile(r"\(\w{1,5}\)")
+
+
+def _longest_prefix(quote: str, text: str, start: int, end: int) -> tuple[int, int]:
+    """(length, position) of the longest prefix of `quote` found in text[start:end]."""
+    low, where = 0, -1
+    high = len(quote)
+    while low < high:
+        mid = (low + high + 1) // 2
+        at = text.find(quote[:mid], start, end)
+        if at >= 0:
+            low, where = mid, at
+        else:
+            high = mid - 1
+    return low, where
+
+
+def _seam_before(quote: str, length: int) -> int:
+    """The longest cut at or before `length` where a list seam is allowed; 0 if none."""
+    for cut in range(length, 0, -1):
+        if quote[:cut].rstrip().endswith(_SEAM_END) or _MARKER.match(quote[cut:].lstrip(" ")):
+            return cut
+    return 0
+
+
+def locate(quote: str, text: str) -> list[tuple[int, int]] | None:
+    """Where a quote is in a passage (both normalised with `norm`), as verbatim parts.
+
+    One part when the quote is there whole; several when it joins parts of a list (see
+    MAX_PARTS); None when it isn't there.
+    """
+    if (at := text.find(quote)) >= 0:
+        return [(at, at + len(quote))]
+    parts: list[tuple[int, int]] = []
+    rest = quote
+    while rest:
+        if len(parts) == MAX_PARTS:
+            return None
+        start = parts[-1][1] if parts else 0
+        end = start + MAX_GAP + len(rest) if parts else len(text)
+        length, at = _longest_prefix(rest, text, start, end)
+        if length < MIN_QUOTE or (parts and at - parts[-1][1] > MAX_GAP):
+            return None
+        if length < len(rest):
+            length = _seam_before(rest, length)
+            if length < MIN_QUOTE:
+                return None
+            at = text.find(rest[:length], start, end)
+        rest = rest[length:].lstrip(" ")
+        parts.append((at, at + length))
+    return parts
+
+
 def problems(item: Item, passage: Passage) -> list[str]:
     """Why an item can't be kept; empty when it can."""
     found: list[str] = []
-    text = norm_text(passage.text)
+    text = norm(passage.text)
     for quote in item.evidence:
-        q = norm_text(quote)
+        q = norm(quote)
         if len(q) < MIN_QUOTE:
             found.append(f"quote too short: {quote!r}")
-        elif q not in text:
+        elif locate(q, text) is None:
             found.append(f"quote not in passage: {quote[:80]!r}")
     if passage.is_law:
         canonical = norm_citation(item.citation or "")
@@ -267,7 +334,12 @@ async def extract_one(
         return [], report
     kept: list[Extracted] = []
     seen: set[str] = set()
-    for entry in raw:
+    text = norm(passage.text)
+    for raw_entry in raw:
+        entry = raw_entry
+        if isinstance(entry, dict) and isinstance(entry.get("evidence"), str):  # pyright: ignore[reportUnknownMemberType]
+            entry = {**entry, "evidence": [entry["evidence"]]}  # pyright: ignore[reportUnknownVariableType]
+            report.notes.append("read a single quote given as a string as a list of one")
         try:
             item = Item.model_validate(entry)
         except ValidationError as exc:
@@ -281,6 +353,9 @@ async def extract_one(
         if reasons := problems(item, passage):
             report.dropped.append({"item": item.model_dump(mode="json"), "reasons": reasons})
             continue
+        for quote in item.evidence:
+            if len(located := locate(norm(quote), text) or []) > 1:
+                report.notes.append(f"quote joined from {len(located)} parts: {quote[:60]!r}")
         iid = item_id(topic.id, passage.id, item.statement)
         if iid in seen:
             report.notes.append(f"dropped a repeat of {iid}")
