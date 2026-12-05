@@ -1,0 +1,70 @@
+# What extraction reads (#126): each topic and the passages it reads, from knowledge.passages.
+# One model call per (topic, passage).
+#
+# The topics follow the structure of Regulation F, subpart B: one per section. Each topic
+# lists that section's rule text and commentary, the FDCPA section it implements (named in
+# the commentary or the section titles) and the CFPB pages on the same subject. They were
+# chosen from the law's structure, not from the eval cases, so they don't tune extraction
+# to the held-out set.
+
+[[topic]]
+id = "definitions"
+title = "Who is a debt collector, what is a debt and who counts as the consumer"
+passages = ["reg-f:1006.1", "reg-f:1006.2", "reg-f:comment-1006.2", "fdcpa:1692a"]
+
+[[topic]]
+id = "communications"
+title = "When, where and how a debt collector may contact a consumer, and how to stop it"
+passages = [
+  "reg-f:1006.6", "reg-f:comment-1006.6", "fdcpa:1692c", "cfpb-calls", "cfpb-stop",
+]
+
+[[topic]]
+id = "location"
+title = "Contacting other people to find a consumer"
+passages = ["reg-f:1006.10", "reg-f:comment-1006.10", "fdcpa:1692b"]
+
+[[topic]]
+id = "harassment"
+title = "Harassment, abuse and how often a debt collector may call"
+passages = ["reg-f:1006.14", "reg-f:comment-1006.14", "fdcpa:1692d", "cfpb-calls"]
+
+[[topic]]
+id = "false-representations"
+title = "False, deceptive or misleading statements by a debt collector"
+passages = ["reg-f:1006.18", "reg-f:comment-1006.18", "fdcpa:1692e"]
+
+[[topic]]
+id = "unfair-practices"
+title = "Unfair practices: fees, charges, postdated checks and other unfair means"
+passages = ["reg-f:1006.22", "reg-f:comment-1006.22", "fdcpa:1692f"]
+
+[[topic]]
+id = "time-barred"
+title = "Collecting debts that are too old to sue on"
+passages = ["reg-f:1006.26"]
+
+[[topic]]
+id = "other-practices"
+title = "Credit reporting, transferring debts, deceptive forms and where a debt collector may sue"
+passages = ["reg-f:1006.30", "reg-f:comment-1006.30", "fdcpa:1692i", "fdcpa:1692j"]
+
+[[topic]]
+id = "validation"
+title = "The validation notice: what a debt collector must tell a consumer about the debt"
+passages = ["reg-f:1006.34", "reg-f:comment-1006.34", "fdcpa:1692g", "cfpb-validation"]
+
+[[topic]]
+id = "disputes"
+title = "Disputing a debt and asking for the original creditor"
+passages = ["reg-f:1006.38", "reg-f:comment-1006.38", "fdcpa:1692g", "fdcpa:1692h", "cfpb-dispute"]
+
+[[topic]]
+id = "disclosures"
+title = "How a debt collector must send required disclosures"
+passages = ["reg-f:1006.42", "reg-f:comment-1006.42"]
+
+[[topic]]
+id = "remedies"
+title = "What a consumer can recover when a debt collector breaks the law"
+passages = ["fdcpa:1692k"]

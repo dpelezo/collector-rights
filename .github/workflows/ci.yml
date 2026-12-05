@@ -35,6 +35,8 @@ jobs:
         run: uv run pyright
       - name: Unit tests (coverage floor 80%)
         run: uv run pytest -m unit --cov-fail-under=80
+      - name: Extracted knowledge still matches the sources
+        run: uv run python -m knowledge.extract check
 
 # >>> recipe: postgres
   integration:
