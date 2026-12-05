@@ -46,21 +46,6 @@
       "chars": 4273
     },
     {
-      "id": "cfpb-rule",
-      "title": "Understand how the CFPB's Debt Collection Rule impacts you",
-      "publisher": "Consumer Financial Protection Bureau",
-      "url": "https://www.consumerfinance.gov/about-us/blog/understand-how-cfpb-debt-collection-rule-impacts-you/",
-      "kind": "html",
-      "final_url": "https://www.consumerfinance.gov/archive/blog/understand-how-cfpb-debt-collection-rule-impacts-you/",
-      "status": 200,
-      "fetched_at": "2026-12-05T08:45:09+00:00",
-      "ok": true,
-      "problems": [],
-      "raw_sha256": "e0918c4e94012e21e4ee10b929722fc7857b783e6fb5db053ebdf521920793ef",
-      "text_sha256": "c45b3f80fb2a55cc44eaae3d011d95337941cf705ab08a9460eab235b581aa80",
-      "chars": 5794
-    },
-    {
       "id": "cfpb-dispute",
       "title": "Can a debt collector still collect a debt after I've disputed it?",
       "publisher": "Consumer Financial Protection Bureau",
