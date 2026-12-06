@@ -1,11 +1,11 @@
 """Extraction recall (#126): how many catalog rules did an extraction run find?
 
 Each catalog entry (`evals/extraction_catalog/`) is matched against the items the run
-extracted for the same topic, in two steps:
+extracted from the same passage for the same topic (`candidates`), in two steps:
 
 1. **Evidence, in code.** An item from the same passage whose quote covers at least half
    of one of the entry's quotes states the same words, so it matches. No model needed.
-2. **A judge, for the rest.** One call per unmatched entry shows that topic's items,
+2. **A judge, for the rest.** One call per unmatched entry shows those items,
    numbered, and asks which one states the same rule, or none. The judge must be a
    different model from the one that extracted (`report.json` names it).
 
@@ -50,6 +50,19 @@ MIN_AGREEMENT = 0.9
 COVERED = 0.5  # share of an entry's quote an item's quote must cover
 
 Complete = Callable[[str], Awaitable[str]]
+
+
+# ---- candidates ----------------------------------------------------------------------
+
+
+def candidates(entry: Entry, items: list[Extracted]) -> list[Extracted]:
+    """The items an entry can match: those extracted from the passage the entry cites.
+
+    Extraction reads one (topic, passage) per call, so the question per entry is whether
+    that call found the rule. Matching across the whole topic would offer up to 105
+    items, too many to label by hand or to judge reliably.
+    """
+    return [i for i in items if i.topic == entry.topic and i.passage == entry.passage]
 
 
 # ---- step 1: evidence ------------------------------------------------------------------
@@ -138,7 +151,7 @@ def _split(entry: Entry) -> str:
 
 
 async def match(entry: Entry, items: list[Extracted], complete: Complete | None) -> Match:
-    topic_items = [i for i in items if i.topic == entry.topic]
+    topic_items = candidates(entry, items)
     split = _split(entry)
     if hit := evidence_match(entry, topic_items):
         return Match(entry.id, split, entry.topic, hit.id, "evidence")
@@ -223,7 +236,7 @@ async def check_judge(
     wrong: list[str] = []
     for label in labels:
         entry = by_id[label.entry]
-        topic_items = [i for i in items if i.topic == entry.topic]
+        topic_items = candidates(entry, items)
         picked = parse(await complete(build_prompt(entry, topic_items)), len(topic_items))
         said = topic_items[picked - 1].id if isinstance(picked, int) else picked
         if said == label.item:
@@ -257,7 +270,7 @@ def label(
     for entry in load_entries():
         if entry.id in done:
             continue
-        topic_items = [i for i in items if i.topic == entry.topic]
+        topic_items = candidates(entry, items)
         print(f"\n{entry.id} [{entry.topic}] {entry.statement} ({entry.citation or entry.passage})")
         for n, item in enumerate(topic_items, 1):
             print(f"  {n}. {item.statement} ({item.citation or item.passage})")

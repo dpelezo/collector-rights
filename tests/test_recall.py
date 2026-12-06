@@ -73,11 +73,11 @@ async def test_a_short_overlap_isnt_enough_and_goes_to_the_judge() -> None:
     assert "1. Contact a third party once." in prompts[0]
 
 
-async def test_the_same_words_from_another_passage_dont_count() -> None:
-    elsewhere = item("Same words, other law.", NOT_OWE, passage="fdcpa:1692b")
-    complete, _ = answers("1")
+async def test_items_from_another_passage_are_not_candidates() -> None:
+    elsewhere = item("Same rule, other law.", NOT_OWE, passage="fdcpa:1692b")
+    complete, prompts = answers()
     m = await r.match(entry(), [elsewhere], complete)
-    assert (m.item, m.how) == (elsewhere.id, "judge")
+    assert (m.found, m.how, prompts) == (False, "none", [])
 
 
 @pytest.mark.parametrize(
