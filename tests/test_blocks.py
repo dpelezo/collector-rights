@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 
@@ -168,9 +169,19 @@ def test_block_problems_find_missing_quotes_and_bad_citations() -> None:
 
 
 def _repo_copy(tmp_path: Path) -> Path:
+    """The repo's knowledge state, whatever review has published so far."""
     root = tmp_path / "knowledge"
-    shutil.copytree(kb.ROOT / "draft", root / "draft")
+    for name in ("draft", "published"):
+        if (kb.ROOT / name).is_dir():
+            shutil.copytree(kb.ROOT / name, root / name)
+    for name in ("releases.jsonl", "rejected.jsonl"):
+        if (kb.ROOT / name).is_file():
+            shutil.copy(kb.ROOT / name, root / name)
     return root
+
+
+def _a_draft_topic(root: Path) -> str:
+    return sorted(p.name for p in (root / "draft").iterdir() if p.is_dir())[0]
 
 
 def test_the_repo_check_passes_and_catches_a_hand_edit(tmp_path: Path) -> None:
@@ -184,9 +195,10 @@ def test_the_repo_check_passes_and_catches_a_hand_edit(tmp_path: Path) -> None:
 
 def test_published_blocks_must_be_approved_and_named_by_id(tmp_path: Path) -> None:
     root = _repo_copy(tmp_path)
-    kb.approve("time-barred", pr=21, on="2026-12-06", root=root)
+    topic = _a_draft_topic(root)
+    kb.approve(topic, pr=999, on="2026-12-06", root=root)
     assert kb.problems(root) == []
-    path = next((root / "published").rglob("*.md"))
+    path = next((root / "published" / topic).rglob("*.md"))
     unstamped = kb.parse(path.read_text()).model_copy(update={"approved": None})
     path.write_text(kb.render(unstamped))
     found = kb.problems(root)
@@ -205,4 +217,7 @@ def test_eval_cases_link_by_citation() -> None:
 
 def test_draft_check_cli(capsys: pytest.CaptureFixture[str]) -> None:
     assert kb.main(["check"]) == 0
-    assert "488 drafts" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    published, drafts = (int(n) for n in re.findall(r"(\d+) (?:published|drafts)", out))
+    assert published + drafts + len(kb.load_rejected()) == 488
+    assert out.endswith("0 problems.\n")
