@@ -1,0 +1,12 @@
+{
+  "judge": "chat:anthropic/claude-haiku-5.5",
+  "agreed": 26,
+  "total": 28,
+  "passed": true,
+  "labels_hash": "baec5e4200f87f66",
+  "run": "https://github.com/dpelezo/collector-rights/actions/runs/47589281909",
+  "disagreements": [
+    "CT12: label harassment-418487f80a, judge harassment-aa5f9d8c45",
+    "CT25: label None, judge other-practices-9870be0d19"
+  ]
+}
