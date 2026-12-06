@@ -1,0 +1,1320 @@
+{
+  "items": 496,
+  "rules": 488,
+  "merged": {
+    "rules": 8,
+    "items": 16,
+    "groups": [
+      {
+        "id": "cfpb-calls:dea088",
+        "items": [
+          "communications-318ef3f5eb",
+          "harassment-dbddc2d7b3"
+        ]
+      },
+      {
+        "id": "cfpb-calls:ca36d9",
+        "items": [
+          "communications-3ec5a79255",
+          "harassment-3d93da7317"
+        ]
+      },
+      {
+        "id": "cfpb-calls:9da72b",
+        "items": [
+          "communications-a145d9e3e5",
+          "harassment-88c27a8e09"
+        ]
+      },
+      {
+        "id": "cfpb-calls:2389ad",
+        "items": [
+          "communications-4c67197dba",
+          "harassment-34f88e10a7"
+        ]
+      },
+      {
+        "id": "cfpb-calls:a8d1c6",
+        "items": [
+          "communications-f2c9fff350",
+          "harassment-bbcc45c9e7"
+        ]
+      },
+      {
+        "id": "cfpb-calls:ddc0d2",
+        "items": [
+          "communications-7511fcab88",
+          "harassment-d310689703"
+        ]
+      },
+      {
+        "id": "cfpb-calls:8a7cf7",
+        "items": [
+          "communications-a71d285022",
+          "harassment-603bda49a6"
+        ]
+      },
+      {
+        "id": "cfpb-calls:cdc8e5",
+        "items": [
+          "communications-430e7c2b5b",
+          "harassment-8ad588786d"
+        ]
+      }
+    ]
+  },
+  "near_duplicates": {
+    "threshold": 0.6,
+    "pairs": [
+      {
+        "a": "12cfr1006.2(e):b1d453",
+        "b": "15usc1692a(3):d8becf",
+        "overlap": 0.786,
+        "statements": [
+          "A consumer is any natural person, whether living or deceased, who is obligated or allegedly obligated to pay any debt.",
+          "A consumer is any natural person who is obligated or allegedly obligated to pay any debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(h):7c9c6a",
+        "b": "15usc1692a(5):10130e",
+        "overlap": 0.852,
+        "statements": [
+          "A debt is any obligation or alleged obligation of a consumer to pay money arising out of a transaction primarily for personal, family, or household purposes, whether or not the obligation has been reduced to judgment.",
+          "A debt is any obligation of a consumer to pay money arising from a transaction primarily for personal, family, or household purposes, whether or not it has been reduced to judgment."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i)(1):743627",
+        "b": "12cfr1006.2(i)(1):145ea6",
+        "overlap": 0.615,
+        "statements": [
+          "A debt collector is any person who uses any instrumentality of interstate commerce or mail in any business the principal purpose of which is the collection of debts.",
+          "For purposes of section 1006.22(e), a debt collector includes any person who uses any instrumentality of interstate commerce or mail in any business the principal purpose of which is the enforcement of security interests."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i)(1):743627",
+        "b": "12cfr1006.2(i):d1e42f",
+        "overlap": 0.654,
+        "statements": [
+          "A debt collector is any person who uses any instrumentality of interstate commerce or mail in any business the principal purpose of which is the collection of debts.",
+          "A debt collector is any person who uses any instrumentality of interstate commerce or mail in any business the principal purpose of which is the collection of debts, or who regularly collects or attempts to collect, directly or indirectly, debts owed or due to another."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i)(1):743627",
+        "b": "15usc1692a(6):81fd53",
+        "overlap": 0.667,
+        "statements": [
+          "A debt collector is any person who uses any instrumentality of interstate commerce or mail in any business the principal purpose of which is the collection of debts.",
+          "A debt collector is any person who uses interstate commerce or the mails in a business whose principal purpose is the collection of any debts, or who regularly collects or attempts to collect debts owed to another."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i)(1):145ea6",
+        "b": "15usc1692a(6):712bbc",
+        "overlap": 0.6,
+        "statements": [
+          "For purposes of section 1006.22(e), a debt collector includes any person who uses any instrumentality of interstate commerce or mail in any business the principal purpose of which is the enforcement of security interests.",
+          "For the purpose of section 1692f(6), a debt collector also includes any person whose principal business is the enforcement of security interests using interstate commerce or the mails."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i)(2)(i):bcf9bf",
+        "b": "15usc1692a(6)(a):7fc464",
+        "overlap": 0.8,
+        "statements": [
+          "An officer or employee of a creditor while collecting debts for the creditor in the creditor's name is not a debt collector.",
+          "An officer or employee of a creditor collecting debts in the creditor's name is not considered a debt collector."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i)(2)(ii):0f758a",
+        "b": "15usc1692a(6)(b):3c3422",
+        "overlap": 0.704,
+        "statements": [
+          "A person acting as a debt collector for another person is not a debt collector if they collect only for persons related by common ownership or affiliated by corporate control and their principal business is not the collection of debts.",
+          "A person acting as a debt collector for a related or affiliated person is not a debt collector if their principal business is not debt collection and they only collect for related entities."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i)(2)(v):1e8020",
+        "b": "15usc1692a(6)(e):5911a4",
+        "overlap": 0.619,
+        "statements": [
+          "A nonprofit organization that, at the request of consumers, performs bona fide consumer credit counseling and assists consumers in liquidating their debts is not a debt collector.",
+          "A nonprofit organization that performs consumer credit counseling and helps liquidate debts at the consumer's request is not a debt collector."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i)(2)(vi)(a):6af879",
+        "b": "15usc1692a(6)(f)(i):b8e99c",
+        "overlap": 0.696,
+        "statements": [
+          "A person collecting or attempting to collect a debt owed to another is not a debt collector to the extent the collection activity is incidental to a bona fide fiduciary obligation or a bona fide escrow arrangement.",
+          "A person collecting a debt is not a debt collector if the collection is incidental to a bona fide fiduciary obligation or escrow arrangement."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i)(2)(vi)(b):cda9de",
+        "b": "12cfr1006.2(i)(2)(vi)(c):dfca50",
+        "overlap": 0.652,
+        "statements": [
+          "A person collecting or attempting to collect a debt owed to another is not a debt collector to the extent the debt collection concerns a debt that such person originated.",
+          "A person collecting or attempting to collect a debt owed to another is not a debt collector to the extent the debt collection concerns a debt that was not in default at the time such person obtained it."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(g):2c110c",
+        "b": "15usc1692a(4):a50f72",
+        "overlap": 0.619,
+        "statements": [
+          "A creditor is any person who offers or extends credit creating a debt or to whom a debt is owed.",
+          "A creditor is any person who offers or extends credit creating a debt or to whom a debt is owed, excluding those who receive a defaulted debt solely to facilitate collection for another."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(h):32fbba",
+        "b": "15usc1692a(3):d8becf",
+        "overlap": 0.667,
+        "statements": [
+          "A consumer is any natural person obligated or allegedly obligated to pay any debt, and only natural persons can incur debts.",
+          "A consumer is any natural person who is obligated or allegedly obligated to pay any debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.2(i):d1e42f",
+        "b": "15usc1692a(6):81fd53",
+        "overlap": 0.815,
+        "statements": [
+          "A debt collector is any person who uses any instrumentality of interstate commerce or mail in any business the principal purpose of which is the collection of debts, or who regularly collects or attempts to collect, directly or indirectly, debts owed or due to another.",
+          "A debt collector is any person who uses interstate commerce or the mails in a business whose principal purpose is the collection of any debts, or who regularly collects or attempts to collect debts owed to another."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(b)(1)(ii):f1767a",
+        "b": "12cfr1006.6(b)(1):5fc219",
+        "overlap": 0.882,
+        "statements": [
+          "A debt collector must not communicate with a consumer at any place the debt collector knows or should know is inconvenient to the consumer.",
+          "A debt collector must not communicate or attempt to communicate with a consumer at a time or place the debt collector knows or should know is inconvenient to the consumer."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(b)(2):027bbe",
+        "b": "15usc1692c(a)(2):0b4ba9",
+        "overlap": 0.7,
+        "statements": [
+          "A debt collector must not communicate with a consumer who is represented by an attorney with respect to the debt, if the debt collector knows or can readily ascertain the attorney's name and address.",
+          "A debt collector may not communicate with a consumer in connection with the collection of any debt if the debt collector knows the consumer is represented by an attorney with respect to such debt and has knowledge of, or can readily ascertain, such attorney's name and address."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(b)(2):027bbe",
+        "b": "12cfr1006.10(b)(5):27d106",
+        "overlap": 0.731,
+        "statements": [
+          "A debt collector must not communicate with a consumer who is represented by an attorney with respect to the debt, if the debt collector knows or can readily ascertain the attorney's name and address.",
+          "If a debt collector knows the consumer is represented by an attorney and can readily ascertain the attorney's name and address, the debt collector must not communicate with any person other than that attorney."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(b)(3):ee2be3",
+        "b": "12cfr1006.6(b)(3):072ee6",
+        "overlap": 0.909,
+        "statements": [
+          "A debt collector must not communicate with a consumer at the consumer's place of employment if the debt collector knows or has reason to know that the employer prohibits the consumer from receiving such communication.",
+          "A debt collector must not communicate with a consumer at the consumer's place of employment if the debt collector knows or has reason to know the employer prohibits such communication."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(b)(3):ee2be3",
+        "b": "15usc1692c(a)(3):64a9b8",
+        "overlap": 0.913,
+        "statements": [
+          "A debt collector must not communicate with a consumer at the consumer's place of employment if the debt collector knows or has reason to know that the employer prohibits the consumer from receiving such communication.",
+          "A debt collector may not communicate with a consumer at the consumer's place of employment if the debt collector knows or has reason to know that the consumer's employer prohibits the consumer from receiving such communication."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(c)(1):d83b9c",
+        "b": "15usc1692c(c):d78c9d",
+        "overlap": 0.739,
+        "statements": [
+          "If a consumer notifies a debt collector in writing that the consumer refuses to pay a debt or wants the debt collector to cease further communication, the debt collector must not communicate further with the consumer about that debt.",
+          "If a consumer notifies a debt collector in writing that the consumer refuses to pay a debt or that the consumer wishes the debt collector to cease further communication with the consumer, the debt collector shall not communicate further with the consumer with respect to such debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(c)(2)(ii):b44505",
+        "b": "12cfr1006.6(c)(2)(iii):5667d6",
+        "overlap": 0.85,
+        "statements": [
+          "After a consumer sends a cease communication notice, a debt collector may still communicate to notify the consumer that the debt collector or creditor may invoke specified remedies.",
+          "After a consumer sends a cease communication notice, a debt collector may still communicate to notify the consumer that the debt collector or creditor intends to invoke a specified remedy."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(e):fa397c",
+        "b": "12cfr1006.6(e):edca41",
+        "overlap": 0.967,
+        "statements": [
+          "A debt collector who communicates with a consumer electronically must include a clear and conspicuous statement describing a reasonable and simple method by which the consumer can opt out of further electronic communications to that address or number.",
+          "A debt collector who communicates electronically with a consumer must include a clear and conspicuous statement describing a reasonable and simple method by which the consumer can opt out of further electronic communications to that address or telephone number."
+        ]
+      },
+      {
+        "a": "comment6(b)(1)-1:6b3d6a",
+        "b": "comment6(b)(1)-1:55b948",
+        "overlap": 0.684,
+        "statements": [
+          "A debt collector knows or should know a time or place is inconvenient if the consumer uses the word \"inconvenient\" to notify the debt collector.",
+          "A debt collector knows or should know a time or place is inconvenient even if the consumer does not specifically use the word \"inconvenient.\""
+        ]
+      },
+      {
+        "a": "12cfr1006.6(b)(3):072ee6",
+        "b": "15usc1692c(a)(3):64a9b8",
+        "overlap": 0.826,
+        "statements": [
+          "A debt collector must not communicate with a consumer at the consumer's place of employment if the debt collector knows or has reason to know the employer prohibits such communication.",
+          "A debt collector may not communicate with a consumer at the consumer's place of employment if the debt collector knows or has reason to know that the consumer's employer prohibits the consumer from receiving such communication."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(d)(4)(i)(b):2fdfa7",
+        "b": "12cfr1006.6(d)(4)(iii):97282d",
+        "overlap": 0.632,
+        "statements": [
+          "A debt collector may send an email to an email address if the consumer provided prior consent directly to the debt collector to use that email address to communicate about the debt.",
+          "A debt collector may send an email to an email address if the immediately prior debt collector used that email address to communicate with the consumer about the debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.6(d)(4)(ii)(b):484be7",
+        "b": "12cfr1006.6(d)(4)(iii):97282d",
+        "overlap": 0.684,
+        "statements": [
+          "A debt collector may send an email to an email address if the creditor used that email address to communicate with the consumer about the account giving rise to the debt.",
+          "A debt collector may send an email to an email address if the immediately prior debt collector used that email address to communicate with the consumer about the debt."
+        ]
+      },
+      {
+        "a": "cfpb-calls:76ee6f",
+        "b": "cfpb-calls:45d636",
+        "overlap": 0.667,
+        "statements": [
+          "A debt collector is presumed to violate the law if they place a telephone call to you about a particular debt more than seven times within a seven-day period.",
+          "A debt collector is presumed to violate the law if they place a telephone call to you about a particular debt within seven days after engaging in a telephone conversation with you about the particular debt."
+        ]
+      },
+      {
+        "a": "cfpb-calls:76ee6f",
+        "b": "cfpb-calls:ab9eda",
+        "overlap": 0.955,
+        "statements": [
+          "A debt collector is presumed to violate the law if they place a telephone call to you about a particular debt more than seven times within a seven-day period.",
+          "A debt collector is presumed to violate the law if they place more than seven telephone calls to you about a particular debt within a seven-day period."
+        ]
+      },
+      {
+        "a": "cfpb-calls:76ee6f",
+        "b": "cfpb-calls:228b02",
+        "overlap": 0.667,
+        "statements": [
+          "A debt collector is presumed to violate the law if they place a telephone call to you about a particular debt more than seven times within a seven-day period.",
+          "A debt collector is presumed to violate the law if they place a telephone call to you about a particular debt within seven days after engaging in a telephone conversation with you about that debt."
+        ]
+      },
+      {
+        "a": "cfpb-calls:45d636",
+        "b": "cfpb-calls:ab9eda",
+        "overlap": 0.692,
+        "statements": [
+          "A debt collector is presumed to violate the law if they place a telephone call to you about a particular debt within seven days after engaging in a telephone conversation with you about the particular debt.",
+          "A debt collector is presumed to violate the law if they place more than seven telephone calls to you about a particular debt within a seven-day period."
+        ]
+      },
+      {
+        "a": "cfpb-calls:45d636",
+        "b": "cfpb-calls:228b02",
+        "overlap": 1.0,
+        "statements": [
+          "A debt collector is presumed to violate the law if they place a telephone call to you about a particular debt within seven days after engaging in a telephone conversation with you about the particular debt.",
+          "A debt collector is presumed to violate the law if they place a telephone call to you about a particular debt within seven days after engaging in a telephone conversation with you about that debt."
+        ]
+      },
+      {
+        "a": "cfpb-calls:621ddd",
+        "b": "cfpb-calls:58574a",
+        "overlap": 0.655,
+        "statements": [
+          "Factors such as the frequency and pattern of phone calls and voicemails may be used to assess whether a debt collector complied with or violated the law.",
+          "Factors such as the frequency and pattern of phone calls and voicemails may be used to assess whether a debt collector violated the law, even if the call count does not exceed the presumptions."
+        ]
+      },
+      {
+        "a": "cfpb-calls:7137bc",
+        "b": "cfpb-calls:c87e5d",
+        "overlap": 0.769,
+        "statements": [
+          "The call limits generally apply per debt, but in the case of student loan debt, multiple debts could be counted together as one particular debt so the limits would apply to those debts as a group.",
+          "The call frequency limits generally apply per debt, but for student loan debt, multiple debts could be counted together as one particular debt so the limits apply to those debts as a group."
+        ]
+      },
+      {
+        "a": "cfpb-calls:72706f",
+        "b": "cfpb-calls:d010cd",
+        "overlap": 0.903,
+        "statements": [
+          "The presumptions about call frequency only apply to telephone calls placed by the debt collector to you and do not apply to other forms of communication, including text messages, emails, in-person interactions, or social media messages.",
+          "The call frequency presumptions only apply to telephone calls placed by the debt collector to you and do not apply to other forms of communication such as text messages, emails, in-person interactions, or social media messages."
+        ]
+      },
+      {
+        "a": "cfpb-calls:618a82",
+        "b": "cfpb-stop:8f2369",
+        "overlap": 0.714,
+        "statements": [
+          "If you're having an issue with debt collection, you can submit a complaint with the CFPB.",
+          "You can submit a complaint with the CFPB if you are having trouble with debt collection."
+        ]
+      },
+      {
+        "a": "cfpb-calls:618a82",
+        "b": "cfpb-calls:8083ea",
+        "overlap": 0.846,
+        "statements": [
+          "If you're having an issue with debt collection, you can submit a complaint with the CFPB.",
+          "You can submit a complaint with the CFPB if you are having an issue with debt collection."
+        ]
+      },
+      {
+        "a": "cfpb-calls:b44d97",
+        "b": "cfpb-calls:c0825e",
+        "overlap": 0.9,
+        "statements": [
+          "Your state laws may provide additional protections, and you can check with your state attorney general's office for more information.",
+          "Your state laws may provide additional protections beyond federal law, and you can check with your state attorney general's office for more information."
+        ]
+      },
+      {
+        "a": "cfpb-stop:3cc11c",
+        "b": "cfpb-dispute:55ddbc",
+        "overlap": 0.654,
+        "statements": [
+          "You can keep good records of your communications with a debt collector, including letters, documents, dates and times of conversations, and notes about what was discussed.",
+          "You should keep a record of any letters, documents, or communications a debt collector sends you, including dates, times, and notes about what you discussed."
+        ]
+      },
+      {
+        "a": "cfpb-stop:8f2369",
+        "b": "cfpb-calls:8083ea",
+        "overlap": 0.846,
+        "statements": [
+          "You can submit a complaint with the CFPB if you are having trouble with debt collection.",
+          "You can submit a complaint with the CFPB if you are having an issue with debt collection."
+        ]
+      },
+      {
+        "a": "cfpb-stop:19c5df",
+        "b": "cfpb-dispute:f4c519",
+        "overlap": 0.69,
+        "statements": [
+          "You should be careful what you say to a debt collector because they keep records and can track information you provide, including if you apologize or admit to owing the debt, and those statements could be used against you.",
+          "A debt collector can track information you provide, including personal information or if you apologize or admit to owing the debt, and those statements could be used against you."
+        ]
+      },
+      {
+        "a": "12cfr1006.10(b)(2):1e6119",
+        "b": "12cfr1006.10(b)(3):21f146",
+        "overlap": 0.688,
+        "statements": [
+          "A debt collector contacting someone other than the consumer to find the consumer must not state that the consumer owes any debt.",
+          "A debt collector contacting someone other than the consumer to find the consumer must not communicate by postcard."
+        ]
+      },
+      {
+        "a": "12cfr1006.10(b)(2):1e6119",
+        "b": "15usc1692b(2):721c0a",
+        "overlap": 0.688,
+        "statements": [
+          "A debt collector contacting someone other than the consumer to find the consumer must not state that the consumer owes any debt.",
+          "A debt collector contacting someone other than the consumer for location information must not state that the consumer owes any debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.10(b)(4):e0248f",
+        "b": "15usc1692b(5):23a881",
+        "overlap": 0.792,
+        "statements": [
+          "A debt collector must not use any language or symbol on any envelope or in the contents of any mailed communication indicating that the debt collector is in the debt collection business or that the communication relates to the collection of a debt.",
+          "A debt collector must not use any language or symbol on any envelope or in the contents of any mail or telegram communication that indicates the debt collector is in the debt collection business or that the communication relates to the collection of a debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.10(b)(5):27d106",
+        "b": "15usc1692b(6):2560a7",
+        "overlap": 0.618,
+        "statements": [
+          "If a debt collector knows the consumer is represented by an attorney and can readily ascertain the attorney's name and address, the debt collector must not communicate with any person other than that attorney.",
+          "Once a debt collector knows the consumer is represented by an attorney regarding the debt and knows or can readily ascertain the attorney's name and address, the debt collector must not communicate with any person other than that attorney unless the attorney fails to respond within a reasonable period of time."
+        ]
+      },
+      {
+        "a": "12cfr1006.10(c):7ba0fc",
+        "b": "15usc1692b(3):eb6cd5",
+        "overlap": 0.794,
+        "statements": [
+          "A debt collector must not contact a person other than the consumer more than once to acquire location information, unless that person requests it or the debt collector reasonably believes the earlier response was erroneous or incomplete and the person now has correct information.",
+          "A debt collector must not communicate with a person other than the consumer for location information more than once unless that person requests it or the debt collector reasonably believes the earlier response was erroneous or incomplete and the person now has correct or complete information."
+        ]
+      },
+      {
+        "a": "15usc1692b(2):721c0a",
+        "b": "15usc1692b(4):d813d0",
+        "overlap": 0.632,
+        "statements": [
+          "A debt collector contacting someone other than the consumer for location information must not state that the consumer owes any debt.",
+          "A debt collector must not communicate by post card when contacting someone other than the consumer for location information."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(a):413e19",
+        "b": "12cfr1006.14(a):fdb2d1",
+        "overlap": 0.76,
+        "statements": [
+          "A debt collector must not engage in any conduct the natural consequence of which is to harass, oppress, or abuse any person in connection with the collection of a debt.",
+          "A debt collector may not engage in any conduct the natural consequence of which is to harass, oppress, or abuse any person in connection with the collection of a debt, regardless of the communication medium used."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(a):413e19",
+        "b": "15usc1692d:61d293",
+        "overlap": 0.905,
+        "statements": [
+          "A debt collector must not engage in any conduct the natural consequence of which is to harass, oppress, or abuse any person in connection with the collection of a debt.",
+          "A debt collector may not engage in any conduct the natural consequence of which is to harass, oppress, or abuse any person in connection with the collection of a debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(1):1537e5",
+        "b": "12cfr1006.14(b):9e68c9",
+        "overlap": 0.917,
+        "statements": [
+          "A debt collector must not place telephone calls or engage any person in telephone conversation repeatedly or continuously with intent to annoy, abuse, or harass any person at the called number.",
+          "A debt collector may not place telephone calls or engage any person in telephone conversation repeatedly or continuously with intent to annoy, abuse, or harass any person at the called number."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(1):1537e5",
+        "b": "15usc1692d(5):38e08f",
+        "overlap": 0.769,
+        "statements": [
+          "A debt collector must not place telephone calls or engage any person in telephone conversation repeatedly or continuously with intent to annoy, abuse, or harass any person at the called number.",
+          "A debt collector may not cause a telephone to ring or engage any person in telephone conversation repeatedly or continuously with intent to annoy, abuse, or harass any person at the called number."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(2)(i)(a):78b0f7",
+        "b": "12cfr1006.14(b)(2)(i)(b):cd0b8c",
+        "overlap": 0.633,
+        "statements": [
+          "A debt collector is presumed to comply with the prohibition on harassing calls if the collector calls a particular person about a particular debt no more than seven times within seven consecutive days.",
+          "A debt collector is presumed to comply with the prohibition on harassing calls if the collector does not call a particular person about a particular debt within seven consecutive days after having had a telephone conversation with that person."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(2)(i)(a):78b0f7",
+        "b": "12cfr1006.14(b)(2)(ii):233571",
+        "overlap": 0.75,
+        "statements": [
+          "A debt collector is presumed to comply with the prohibition on harassing calls if the collector calls a particular person about a particular debt no more than seven times within seven consecutive days.",
+          "A debt collector is presumed to violate the prohibition on harassing calls if the collector calls a particular person about a particular debt more than seven times within seven consecutive days or within seven consecutive days after a telephone conversation with that person."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(2)(i)(a):78b0f7",
+        "b": "12cfr1006.14(b)(2)(i)(a):530bab",
+        "overlap": 0.75,
+        "statements": [
+          "A debt collector is presumed to comply with the prohibition on harassing calls if the collector calls a particular person about a particular debt no more than seven times within seven consecutive days.",
+          "A debt collector is presumed to comply with the prohibition on repeated or continuous telephone calls if the debt collector places no more than seven telephone calls to a particular person about a particular debt within seven consecutive days."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(2)(i)(b):cd0b8c",
+        "b": "12cfr1006.14(b)(2)(ii):233571",
+        "overlap": 0.677,
+        "statements": [
+          "A debt collector is presumed to comply with the prohibition on harassing calls if the collector does not call a particular person about a particular debt within seven consecutive days after having had a telephone conversation with that person.",
+          "A debt collector is presumed to violate the prohibition on harassing calls if the collector calls a particular person about a particular debt more than seven times within seven consecutive days or within seven consecutive days after a telephone conversation with that person."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(2)(i)(b):cd0b8c",
+        "b": "12cfr1006.14(b)(2)(i)(b):93452f",
+        "overlap": 0.833,
+        "statements": [
+          "A debt collector is presumed to comply with the prohibition on harassing calls if the collector does not call a particular person about a particular debt within seven consecutive days after having had a telephone conversation with that person.",
+          "A debt collector is presumed to comply with the prohibition on repeated or continuous telephone calls if the debt collector does not place a telephone call to a particular person about a particular debt within seven consecutive days after having had a telephone conversation with that person."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(2)(ii):233571",
+        "b": "12cfr1006.14(b)(2)(i)(a):530bab",
+        "overlap": 0.677,
+        "statements": [
+          "A debt collector is presumed to violate the prohibition on harassing calls if the collector calls a particular person about a particular debt more than seven times within seven consecutive days or within seven consecutive days after a telephone conversation with that person.",
+          "A debt collector is presumed to comply with the prohibition on repeated or continuous telephone calls if the debt collector places no more than seven telephone calls to a particular person about a particular debt within seven consecutive days."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(2)(ii):233571",
+        "b": "12cfr1006.14(b)(2)(i)(b):93452f",
+        "overlap": 0.618,
+        "statements": [
+          "A debt collector is presumed to violate the prohibition on harassing calls if the collector calls a particular person about a particular debt more than seven times within seven consecutive days or within seven consecutive days after a telephone conversation with that person.",
+          "A debt collector is presumed to comply with the prohibition on repeated or continuous telephone calls if the debt collector does not place a telephone call to a particular person about a particular debt within seven consecutive days after having had a telephone conversation with that person."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(3)(i):b7bfd6",
+        "b": "12cfr1006.14(b)(3)(i):86d897",
+        "overlap": 0.714,
+        "statements": [
+          "Telephone calls placed with a person's prior consent given directly to the debt collector do not count toward the call frequency limits if the consent was given within seven consecutive days before the call.",
+          "Telephone calls placed with a consumer's prior consent given directly to the debt collector do not count toward the telephone call frequency limits for up to seven consecutive days."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(4):403653",
+        "b": "12cfr1006.14(b)(4):c6d4f3",
+        "overlap": 0.957,
+        "statements": [
+          "For student loan debts, all student loan debts that a consumer owes that were serviced under a single account number are treated as one particular debt for purposes of the call frequency limits.",
+          "For student loan debt, all student loan debts that a consumer owes that were serviced under a single account number are treated as a single particular debt for purposes of the call frequency limits."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(c):90127e",
+        "b": "15usc1692d(1):5a115b",
+        "overlap": 0.739,
+        "statements": [
+          "A debt collector must not use or threaten to use violence or other criminal means to harm the physical person, reputation, or property of any person in connection with the collection of a debt.",
+          "A debt collector may not use or threaten to use violence or other criminal means to harm the physical person, reputation, or property of any person."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(d):09d91a",
+        "b": "15usc1692d(2):6107ae",
+        "overlap": 0.727,
+        "statements": [
+          "A debt collector must not use obscene or profane language, or language the natural consequence of which is to abuse the hearer or reader, in connection with the collection of a debt.",
+          "A debt collector may not use obscene or profane language or language the natural consequence of which is to abuse the hearer or reader."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(f):110ad6",
+        "b": "15usc1692d(4):c89fe2",
+        "overlap": 0.714,
+        "statements": [
+          "A debt collector must not advertise for sale any debt to coerce payment of the debt.",
+          "A debt collector may not advertise a debt for sale in order to coerce payment of the debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(h)(1):a7eb33",
+        "b": "12cfr1006.14(h)(1):0d8238",
+        "overlap": 0.895,
+        "statements": [
+          "A debt collector must not communicate or attempt to communicate with a person through a medium of communication if the person has requested that the debt collector not use that medium.",
+          "A debt collector may not communicate or attempt to communicate with a person through a medium of communication if the person has requested that the debt collector not use that medium."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(a):fdb2d1",
+        "b": "15usc1692d:61d293",
+        "overlap": 0.833,
+        "statements": [
+          "A debt collector may not engage in any conduct the natural consequence of which is to harass, oppress, or abuse any person in connection with the collection of a debt, regardless of the communication medium used.",
+          "A debt collector may not engage in any conduct the natural consequence of which is to harass, oppress, or abuse any person in connection with the collection of a debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b):9e68c9",
+        "b": "15usc1692d(5):38e08f",
+        "overlap": 0.84,
+        "statements": [
+          "A debt collector may not place telephone calls or engage any person in telephone conversation repeatedly or continuously with intent to annoy, abuse, or harass any person at the called number.",
+          "A debt collector may not cause a telephone to ring or engage any person in telephone conversation repeatedly or continuously with intent to annoy, abuse, or harass any person at the called number."
+        ]
+      },
+      {
+        "a": "12cfr1006.14(b)(2)(i)(a):530bab",
+        "b": "12cfr1006.14(b)(2)(i)(b):93452f",
+        "overlap": 0.719,
+        "statements": [
+          "A debt collector is presumed to comply with the prohibition on repeated or continuous telephone calls if the debt collector places no more than seven telephone calls to a particular person about a particular debt within seven consecutive days.",
+          "A debt collector is presumed to comply with the prohibition on repeated or continuous telephone calls if the debt collector does not place a telephone call to a particular person about a particular debt within seven consecutive days after having had a telephone conversation with that person."
+        ]
+      },
+      {
+        "a": "cfpb-calls:ab9eda",
+        "b": "cfpb-calls:228b02",
+        "overlap": 0.692,
+        "statements": [
+          "A debt collector is presumed to violate the law if they place more than seven telephone calls to you about a particular debt within a seven-day period.",
+          "A debt collector is presumed to violate the law if they place a telephone call to you about a particular debt within seven days after engaging in a telephone conversation with you about that debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(a):4f3905",
+        "b": "15usc1692e:aa5e08",
+        "overlap": 0.882,
+        "statements": [
+          "A debt collector must not use any false, deceptive, or misleading representation or means in connection with the collection of any debt.",
+          "A debt collector may not use any false, deceptive, or misleading representation or means in connection with the collection of any debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(b)(1)(i):247dfc",
+        "b": "15usc1692e(1):98080a",
+        "overlap": 0.895,
+        "statements": [
+          "A debt collector must not falsely represent or imply that they are vouched for, bonded by, or affiliated with the United States or any State.",
+          "A debt collector may not falsely represent or imply that they are vouched for, bonded by, or affiliated with the United States or any State."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(b)(1)(ii):aabddf",
+        "b": "15usc1692e(16):d9406b",
+        "overlap": 0.882,
+        "statements": [
+          "A debt collector must not falsely represent or imply that they operate or are employed by a consumer reporting agency.",
+          "A debt collector may not falsely represent or imply that they operate or are employed by a consumer reporting agency."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(b)(1)(iii):d879a0",
+        "b": "15usc1692e(3):c6a66c",
+        "overlap": 0.857,
+        "statements": [
+          "A debt collector must not falsely represent or imply that any individual is an attorney or that any communication is from an attorney.",
+          "A debt collector may not falsely represent or imply that any individual is an attorney or that any communication is from an attorney."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(b)(1)(iv):398ef0",
+        "b": "15usc1692e(7):68d70f",
+        "overlap": 0.889,
+        "statements": [
+          "A debt collector must not falsely represent or imply that the consumer committed any crime or other conduct in order to disgrace the consumer.",
+          "A debt collector may not falsely represent or imply that a consumer committed any crime or other conduct in order to disgrace the consumer."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(b)(1)(v):833f16",
+        "b": "15usc1692e(6):4c7e72",
+        "overlap": 0.621,
+        "statements": [
+          "A debt collector must not falsely represent or imply that a sale, referral, or other transfer of any interest in a debt will cause the consumer to lose any claim or defense to payment of the debt or become subject to any prohibited practice.",
+          "A debt collector may not falsely represent that transferring a debt will cause a consumer to lose any claim or defense to payment or become subject to prohibited practices."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(b)(2)(i):a2bd27",
+        "b": "15usc1692e(2)(a):4f8158",
+        "overlap": 0.846,
+        "statements": [
+          "A debt collector must not falsely represent the character, amount, or legal status of any debt.",
+          "A debt collector may not falsely represent the character, amount, or legal status of any debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(b)(2)(ii):d4d316",
+        "b": "15usc1692e(2)(b):1e1b45",
+        "overlap": 0.6,
+        "statements": [
+          "A debt collector must not falsely represent any services rendered, or compensation that may be lawfully received, for the collection of a debt.",
+          "A debt collector may not falsely represent any services rendered or compensation they may lawfully receive for collecting a debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(c)(1):6696c6",
+        "b": "15usc1692e(5):81d720",
+        "overlap": 0.875,
+        "statements": [
+          "A debt collector must not threaten to take any action that cannot legally be taken or that is not intended to be taken.",
+          "A debt collector may not threaten to take any action that cannot legally be taken or that is not intended to be taken."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(c)(2):896714",
+        "b": "15usc1692e(8):86d5a9",
+        "overlap": 0.65,
+        "statements": [
+          "A debt collector must not communicate or threaten to communicate credit information that they know or should know is false, including the failure to communicate that a disputed debt is disputed.",
+          "A debt collector may not communicate or threaten to communicate false credit information, including failing to communicate that a disputed debt is disputed."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(d):172d94",
+        "b": "12cfr1006.18(d):5abf76",
+        "overlap": 0.833,
+        "statements": [
+          "A debt collector must not use any false representation or deceptive means to collect or attempt to collect any debt or to obtain information concerning a consumer.",
+          "A debt collector may not use any false representation or deceptive means to collect any debt or to obtain information concerning a consumer."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(d):172d94",
+        "b": "15usc1692e(10):ab8867",
+        "overlap": 0.889,
+        "statements": [
+          "A debt collector must not use any false representation or deceptive means to collect or attempt to collect any debt or to obtain information concerning a consumer.",
+          "A debt collector may not use any false representation or deceptive means to collect or attempt to collect any debt or to obtain information concerning a consumer."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(e)(1):fa9143",
+        "b": "15usc1692e(11):a6ed68",
+        "overlap": 0.75,
+        "statements": [
+          "A debt collector must disclose in its initial communication with a consumer that the debt collector is attempting to collect a debt and that any information obtained will be used for that purpose.",
+          "A debt collector must disclose in initial and subsequent communications that they are attempting to collect a debt and that any information obtained will be used for that purpose."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(f):b16231",
+        "b": "12cfr1006.18(f):0de073",
+        "overlap": 0.833,
+        "statements": [
+          "A debt collector's employee may use an assumed name when communicating with a person, provided that the employee uses the assumed name consistently and the debt collector can readily identify the employee.",
+          "A debt collector's employee may use an assumed name when communicating with a person, provided that the debt collector can readily identify any employee using an assumed name."
+        ]
+      },
+      {
+        "a": "12cfr1006.18(d):5abf76",
+        "b": "15usc1692e(10):ab8867",
+        "overlap": 0.941,
+        "statements": [
+          "A debt collector may not use any false representation or deceptive means to collect any debt or to obtain information concerning a consumer.",
+          "A debt collector may not use any false representation or deceptive means to collect or attempt to collect any debt or to obtain information concerning a consumer."
+        ]
+      },
+      {
+        "a": "15usc1692e(13):f7803c",
+        "b": "15usc1692e(15):2655c4",
+        "overlap": 0.667,
+        "statements": [
+          "A debt collector may not falsely represent or imply that documents are legal process.",
+          "A debt collector may not falsely represent or imply that documents are not legal process forms or do not require action by the consumer."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(a):2c4b7e",
+        "b": "15usc1692f:6068c6",
+        "overlap": 0.846,
+        "statements": [
+          "A debt collector must not use unfair or unconscionable means to collect or attempt to collect any debt.",
+          "A debt collector may not use unfair or unconscionable means to collect or attempt to collect any debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(b):273ea9",
+        "b": "15usc1692f(1):e06059",
+        "overlap": 0.667,
+        "statements": [
+          "A debt collector must not collect any interest, fee, charge, or expense incidental to the principal obligation unless it is expressly authorized by the agreement creating the debt or permitted by law.",
+          "A debt collector may not collect any amount, including interest, fees, charges, or expenses, unless that amount is expressly authorized by the agreement creating the debt or permitted by law."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(c)(1):c662a4",
+        "b": "15usc1692f(2):0ca9db",
+        "overlap": 0.684,
+        "statements": [
+          "A debt collector must not accept a check or other payment instrument postdated by more than five days unless the person is notified in writing of the intent to deposit it within a specified time window.",
+          "A debt collector may not accept a check or other payment instrument postdated by more than five days unless the person is notified in writing of the intent to deposit it between three and ten business days before the deposit."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(c)(2):43f007",
+        "b": "15usc1692f(3):02144f",
+        "overlap": 0.895,
+        "statements": [
+          "A debt collector must not solicit any postdated check or other postdated payment instrument for the purpose of threatening or instituting criminal prosecution.",
+          "A debt collector may not solicit any postdated check or other postdated payment instrument for the purpose of threatening or instituting criminal prosecution."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(c)(3):76d6e8",
+        "b": "15usc1692f(4):c1aed9",
+        "overlap": 0.882,
+        "statements": [
+          "A debt collector must not deposit or threaten to deposit any postdated check or other postdated payment instrument prior to the date on such check or instrument.",
+          "A debt collector may not deposit or threaten to deposit any postdated check or other postdated payment instrument prior to the date on that check or instrument."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(e)(1):f49160",
+        "b": "12cfr1006.22(e)(2):6e9f00",
+        "overlap": 0.7,
+        "statements": [
+          "A debt collector must not take or threaten to take any nonjudicial action to effect dispossession or disablement of property if there is no present right to possession of the property claimed as collateral through an enforceable security interest.",
+          "A debt collector must not take or threaten to take any nonjudicial action to effect dispossession or disablement of property if there is no present intention to take possession of the property."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(e)(1):f49160",
+        "b": "15usc1692f(6)(a):8e6d5a",
+        "overlap": 0.656,
+        "statements": [
+          "A debt collector must not take or threaten to take any nonjudicial action to effect dispossession or disablement of property if there is no present right to possession of the property claimed as collateral through an enforceable security interest.",
+          "A debt collector may not take or threaten to take nonjudicial action to dispossess or disable property if there is no present right to possession through an enforceable security interest."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(e)(2):6e9f00",
+        "b": "12cfr1006.22(e)(3):8ca351",
+        "overlap": 0.654,
+        "statements": [
+          "A debt collector must not take or threaten to take any nonjudicial action to effect dispossession or disablement of property if there is no present intention to take possession of the property.",
+          "A debt collector must not take or threaten to take any nonjudicial action to effect dispossession or disablement of property if the property is exempt by law from such dispossession or disablement."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(e)(2):6e9f00",
+        "b": "15usc1692f(6)(b):234998",
+        "overlap": 0.72,
+        "statements": [
+          "A debt collector must not take or threaten to take any nonjudicial action to effect dispossession or disablement of property if there is no present intention to take possession of the property.",
+          "A debt collector may not take or threaten to take nonjudicial action to dispossess or disable property if there is no present intention to take possession of the property."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(e)(3):8ca351",
+        "b": "15usc1692f(6)(c):90a16d",
+        "overlap": 0.75,
+        "statements": [
+          "A debt collector must not take or threaten to take any nonjudicial action to effect dispossession or disablement of property if the property is exempt by law from such dispossession or disablement.",
+          "A debt collector may not take or threaten to take nonjudicial action to dispossess or disable property if the property is exempt by law from such dispossession or disablement."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(f)(1):ae49c9",
+        "b": "15usc1692f(7):2c20af",
+        "overlap": 0.615,
+        "statements": [
+          "A debt collector must not communicate with a consumer regarding a debt by postcard.",
+          "A debt collector may not communicate with a consumer regarding a debt by post card."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(f)(2):105d27",
+        "b": "comment22(f)(2)-1:fc9388",
+        "overlap": 0.633,
+        "statements": [
+          "A debt collector must not use any language or symbol, other than the debt collector's address, on any envelope when communicating with a consumer by mail, except that the debt collector's business name may be used if it does not indicate the debt collection business.",
+          "A debt collector must not use any language or symbol, other than the debt collector's address, on any envelope when communicating with a consumer by mail."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(f)(2):105d27",
+        "b": "15usc1692f(8):94ac37",
+        "overlap": 0.788,
+        "statements": [
+          "A debt collector must not use any language or symbol, other than the debt collector's address, on any envelope when communicating with a consumer by mail, except that the debt collector's business name may be used if it does not indicate the debt collection business.",
+          "A debt collector may not use any language or symbol, other than its address, on any envelope when communicating with a consumer by mail or telegram, except that it may use a business name that does not indicate it is in the debt collection business."
+        ]
+      },
+      {
+        "a": "12cfr1006.22(f)(4):36fda1",
+        "b": "comment22(f)(4)-1:4ae309",
+        "overlap": 0.759,
+        "statements": [
+          "A debt collector must not communicate with a person in connection with the collection of a debt through a social media platform if the communication is viewable by the general public or the person's social media contacts.",
+          "A debt collector is prohibited from communicating or attempting to communicate with a person in connection with the collection of a debt through a social media platform if the communication is viewable by the general public or the person's social media contacts."
+        ]
+      },
+      {
+        "a": "comment22(f)(2)-1:fc9388",
+        "b": "15usc1692f(8):94ac37",
+        "overlap": 0.6,
+        "statements": [
+          "A debt collector must not use any language or symbol, other than the debt collector's address, on any envelope when communicating with a consumer by mail.",
+          "A debt collector may not use any language or symbol, other than its address, on any envelope when communicating with a consumer by mail or telegram, except that it may use a business name that does not indicate it is in the debt collection business."
+        ]
+      },
+      {
+        "a": "comment22(f)(4)-1:4ae309",
+        "b": "comment22(f)(4)-1:7ab4ba",
+        "overlap": 0.606,
+        "statements": [
+          "A debt collector is prohibited from communicating or attempting to communicate with a person in connection with the collection of a debt through a social media platform if the communication is viewable by the general public or the person's social media contacts.",
+          "A debt collector is prohibited from posting any message for a person on a social media web page in connection with the collection of a debt if that web page is viewable by the general public or the person's social media contacts."
+        ]
+      },
+      {
+        "a": "comment22(f)(4)-1:4ae309",
+        "b": "comment22(f)(4)-1:86897c",
+        "overlap": 0.6,
+        "statements": [
+          "A debt collector is prohibited from communicating or attempting to communicate with a person in connection with the collection of a debt through a social media platform if the communication is viewable by the general public or the person's social media contacts.",
+          "A debt collector is not prohibited from sending a message to a person through a social media platform if the message is not viewable by the general public or the person's social media contacts."
+        ]
+      },
+      {
+        "a": "15usc1692f(6)(a):8e6d5a",
+        "b": "15usc1692f(6)(b):234998",
+        "overlap": 0.731,
+        "statements": [
+          "A debt collector may not take or threaten to take nonjudicial action to dispossess or disable property if there is no present right to possession through an enforceable security interest.",
+          "A debt collector may not take or threaten to take nonjudicial action to dispossess or disable property if there is no present intention to take possession of the property."
+        ]
+      },
+      {
+        "a": "12cfr1006.30(b)(1):09d0c9",
+        "b": "12cfr1006.30(b)(1):d4aed6",
+        "overlap": 0.714,
+        "statements": [
+          "A debt collector must not sell, transfer for consideration, or place for collection a debt if the debt collector knows or should know that the debt has been paid or settled or discharged in bankruptcy.",
+          "A debt collector must not transfer for consideration a debt that has been paid, settled, or discharged in bankruptcy."
+        ]
+      },
+      {
+        "a": "12cfr1006.30(d)(1):b839b6",
+        "b": "12cfr1006.30(d)(2):a4179f",
+        "overlap": 0.606,
+        "statements": [
+          "A debt collector who brings a legal action to enforce an interest in real property securing a consumer's debt must bring the action only in the judicial district or similar legal entity in which the real property is located.",
+          "A debt collector who brings a legal action other than to enforce an interest in real property must bring the action only in the judicial district or similar legal entity in which the consumer signed the contract sued upon or in which the consumer resides at the commencement of the action."
+        ]
+      },
+      {
+        "a": "12cfr1006.30(d)(1):b839b6",
+        "b": "15usc1692i(a)(1):8c21cb",
+        "overlap": 0.846,
+        "statements": [
+          "A debt collector who brings a legal action to enforce an interest in real property securing a consumer's debt must bring the action only in the judicial district or similar legal entity in which the real property is located.",
+          "A debt collector suing to enforce an interest in real property securing a consumer's obligation must bring the action only in the judicial district or similar legal entity where the real property is located."
+        ]
+      },
+      {
+        "a": "12cfr1006.30(a)(1):7485c4",
+        "b": "12cfr1006.30(a)(1):e00896",
+        "overlap": 0.622,
+        "statements": [
+          "If a debt collector mails a validation notice, receives an undeliverability notice, then mails another validation notice and waits 14 days without receiving a further undeliverability notice, furnishing information to a credit reporting agency does not violate the rule.",
+          "If a debt collector mails a validation notice, waits 14 days without receiving an undeliverability notice, furnishes information to a credit reporting agency, and only then receives a notice of undeliverability, the collector has not violated the rule and may furnish additional information without taking further action."
+        ]
+      },
+      {
+        "a": "12cfr1006.30(b)(1):d4aed6",
+        "b": "12cfr1006.30(b)(1):7a979c",
+        "overlap": 0.667,
+        "statements": [
+          "A debt collector must not transfer for consideration a debt that has been paid, settled, or discharged in bankruptcy.",
+          "A debt collector does not transfer a debt for consideration when reporting to a credit reporting agency that a debt has been paid, settled, or discharged in bankruptcy."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(a)(1):fe8432",
+        "b": "12cfr1006.34(a)(1):c522f7",
+        "overlap": 0.696,
+        "statements": [
+          "A debt collector must provide a consumer with validation information either in the initial communication, within five days of the initial communication by sending a validation notice, or orally in the initial communication.",
+          "A debt collector generally must provide validation information either by sending the consumer a validation notice or by providing the information orally in the debt collector's initial communication."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(2)(i):587506",
+        "b": "12cfr1006.34(c)(2)(i):332b16",
+        "overlap": 0.722,
+        "statements": [
+          "A debt collector must provide the debt collector's name and the mailing address at which the debt collector accepts disputes and requests for original-creditor information.",
+          "Validation information includes the mailing address at which the debt collector accepts disputes and requests for original-creditor information."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(2)(iii):61f205",
+        "b": "12cfr1006.34(c)(2)(iii):0fe284",
+        "overlap": 0.625,
+        "statements": [
+          "If collecting a debt related to a consumer financial product or service, a debt collector must provide the name of the creditor to whom the debt was owed on the itemization date.",
+          "If a debt collector is collecting debt related to a consumer financial product or service, validation information includes the name of the creditor to whom the debt was owed on the itemization date, which may be a trade or doing-business-as name."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(2)(iv):90a8c9",
+        "b": "12cfr1006.34(c)(2)(iv):28e0f4",
+        "overlap": 0.619,
+        "statements": [
+          "A debt collector must provide the account number associated with the debt on the itemization date, or a truncated version of that number.",
+          "Validation information includes the account number associated with the debt on the itemization date, or a truncated version of that number, which must remain recognizable if truncated."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(2)(v):105c59",
+        "b": "15usc1692g(a)(2):9470dc",
+        "overlap": 0.625,
+        "statements": [
+          "A debt collector must provide the name of the creditor to whom the debt currently is owed.",
+          "The written notice from a debt collector must state the name of the creditor to whom the debt is owed."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(2)(vi):6968b7",
+        "b": "12cfr1006.34(c)(2)(vii):506bc1",
+        "overlap": 0.667,
+        "statements": [
+          "A debt collector must provide the itemization date.",
+          "A debt collector must provide the amount of the debt on the itemization date."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(2)(vii):506bc1",
+        "b": "12cfr1006.34(c)(2)(ix):e402ba",
+        "overlap": 0.6,
+        "statements": [
+          "A debt collector must provide the amount of the debt on the itemization date.",
+          "A debt collector must provide the current amount of the debt."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(2)(viii):f74ecb",
+        "b": "cfpb-validation:84b448",
+        "overlap": 0.619,
+        "statements": [
+          "A debt collector must provide an itemization of the current amount of the debt reflecting interest, fees, payments, and credits since the itemization date.",
+          "The validation notice must include an itemization of the current amount of the debt that reflects interest, fees, payments, and credits since a particular date."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(2)(viii):24e023",
+        "b": "12cfr1006.34(c)(2)(viii):7b36e3",
+        "overlap": 0.76,
+        "statements": [
+          "A debt collector may disclose the itemization of the debt on a separate page in the same communication with the validation notice if it includes a statement on the validation notice referring to that separate page.",
+          "A debt collector may disclose the itemization of the current amount of the debt on a separate page provided in the same communication as the validation notice, if the debt collector includes on the validation notice a statement referring to that separate page."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(3)(i):27d63e",
+        "b": "12cfr1006.34(c)(3)(ii):5c7d71",
+        "overlap": 0.639,
+        "statements": [
+          "A debt collector must provide the end date of the validation period and a statement that if the consumer disputes the debt in writing on or before that date, the debt collector must cease collection until it sends verification of the debt or a copy of a judgment.",
+          "A debt collector must provide the end date of the validation period and a statement that if the consumer requests in writing on or before that date the name and address of the original creditor, the debt collector must cease collection until it sends the consumer that information if different from the current creditor."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(3)(v):bf6673",
+        "b": "12cfr1006.34(d)(3)(v)(b):02eb9c",
+        "overlap": 0.68,
+        "statements": [
+          "If a debt collector sends the validation notice electronically, it must include a statement explaining how a consumer can dispute the debt or request original-creditor information electronically.",
+          "If the validation information is not provided electronically, a debt collector may include a statement explaining how a consumer can dispute the debt or request original-creditor information electronically."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(3)(v):bf6673",
+        "b": "12cfr1006.34(c)(3)(v):e1be95",
+        "overlap": 0.864,
+        "statements": [
+          "If a debt collector sends the validation notice electronically, it must include a statement explaining how a consumer can dispute the debt or request original-creditor information electronically.",
+          "If a debt collector provides the validation notice electronically, validation information must include a statement explaining how a consumer can dispute the debt or request original-creditor information electronically."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(5):324543",
+        "b": "12cfr1006.34(c)(5):687fa2",
+        "overlap": 0.757,
+        "statements": [
+          "For residential mortgage debt, a debt collector need not provide the itemization date, the amount of the debt on the itemization date, the itemization, or the current amount of the debt if it provides a copy of the most recent Regulation Z periodic statement in the same communication and includes a statement on the validation notice referring to that periodic statement.",
+          "For residential mortgage debt subject to Regulation Z periodic statement requirements, a debt collector need not provide certain validation information if it provides a copy of the most recent periodic statement in the same communication and includes a statement on the validation notice referring to that periodic statement."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(d)(3)(v)(b):02eb9c",
+        "b": "12cfr1006.34(c)(3)(v):e1be95",
+        "overlap": 0.708,
+        "statements": [
+          "If the validation information is not provided electronically, a debt collector may include a statement explaining how a consumer can dispute the debt or request original-creditor information electronically.",
+          "If a debt collector provides the validation notice electronically, validation information must include a statement explaining how a consumer can dispute the debt or request original-creditor information electronically."
+        ]
+      },
+      {
+        "a": "12cfr1006.34(c)(2)(ix):a3edd6",
+        "b": "cfpb-validation:a99382",
+        "overlap": 0.643,
+        "statements": [
+          "Validation information includes the current amount of the debt, meaning the amount as of when the validation information is provided.",
+          "The validation notice must include the current amount of the debt when the notice is provided."
+        ]
+      },
+      {
+        "a": "15usc1692g(a)(1):682496",
+        "b": "15usc1692g(a)(2):fc6b90",
+        "overlap": 0.759,
+        "statements": [
+          "A debt collector must send a consumer a written notice containing the amount of the debt within five days after the initial communication, unless the initial communication already contained this information or the consumer has paid the debt.",
+          "A debt collector must send a consumer a written notice containing the name of the creditor to whom the debt is owed within five days after the initial communication, unless the initial communication already contained this information or the consumer has paid the debt."
+        ]
+      },
+      {
+        "a": "15usc1692g(a)(3):8b6abd",
+        "b": "15usc1692g(a)(3):188f56",
+        "overlap": 0.72,
+        "statements": [
+          "A debt collector must send a consumer a written notice stating that unless the consumer disputes the validity of the debt within thirty days after receipt of the notice, the debt will be assumed to be valid by the debt collector.",
+          "The written notice must state that unless the consumer disputes the debt within thirty days after receiving the notice, the debt will be assumed to be valid by the debt collector."
+        ]
+      },
+      {
+        "a": "15usc1692g(a)(4):182ca0",
+        "b": "15usc1692g(a)(4):9c3aa5",
+        "overlap": 0.852,
+        "statements": [
+          "A debt collector must send a consumer a written notice stating that if the consumer disputes the debt in writing within thirty days, the debt collector will obtain verification of the debt or a copy of a judgment and mail a copy to the consumer.",
+          "The written notice must state that if the consumer disputes the debt in writing within thirty days, the debt collector will obtain verification of the debt or a copy of a judgment and mail it to the consumer."
+        ]
+      },
+      {
+        "a": "15usc1692g(a)(4):182ca0",
+        "b": "15usc1692g(b):335d02",
+        "overlap": 0.69,
+        "statements": [
+          "A debt collector must send a consumer a written notice stating that if the consumer disputes the debt in writing within thirty days, the debt collector will obtain verification of the debt or a copy of a judgment and mail a copy to the consumer.",
+          "If the consumer disputes the debt in writing within thirty days, the debt collector must cease collection of the debt until it obtains and mails verification of the debt or a copy of a judgment to the consumer."
+        ]
+      },
+      {
+        "a": "15usc1692g(d):12a500",
+        "b": "15usc1692g(d):b65a29",
+        "overlap": 0.696,
+        "statements": [
+          "A formal pleading in a civil action is not treated as an initial communication for the purpose of triggering the requirement to send a validation notice.",
+          "A communication in the form of a formal pleading in a civil action is not treated as an initial communication for purposes of the five-day notice requirement."
+        ]
+      },
+      {
+        "a": "12cfr1006.38(b)(1):81b6d0",
+        "b": "15usc1692g(b):9cd41b",
+        "overlap": 0.697,
+        "statements": [
+          "During the validation period, a debt collector must not engage in collection activities or communications that overshadow or are inconsistent with the disclosure of the consumer's rights to dispute the debt and to request the name and address of the original creditor.",
+          "Any collection activities and communication during the thirty-day period may not overshadow or be inconsistent with the disclosure of the consumer's right to dispute the debt or request the name and address of the original creditor."
+        ]
+      },
+      {
+        "a": "12cfr1006.38(c)(1):2c17a7",
+        "b": "12cfr1006.38(d)(2)(i):1eb323",
+        "overlap": 0.6,
+        "statements": [
+          "Upon receiving a written request for the name and address of the original creditor within the validation period, a debt collector must cease collection of the debt until they send that information to the consumer in writing or electronically.",
+          "Upon receiving a written dispute within the validation period, a debt collector must cease collection of the debt or any disputed portion until they send a copy of verification of the debt or a judgment to the consumer in writing or electronically."
+        ]
+      },
+      {
+        "a": "12cfr1006.38(c)(1):2c17a7",
+        "b": "12cfr1006.38(c):9e5b8d",
+        "overlap": 0.618,
+        "statements": [
+          "Upon receiving a written request for the name and address of the original creditor within the validation period, a debt collector must cease collection of the debt until they send that information to the consumer in writing or electronically.",
+          "A consumer can submit a request for the name and address of the original creditor in writing within the validation period to require the debt collector to cease collection until the information is provided."
+        ]
+      },
+      {
+        "a": "12cfr1006.38:471f0e",
+        "b": "12cfr1006.38:542323",
+        "overlap": 0.613,
+        "statements": [
+          "A consumer's dispute or request for the original creditor's name and address is considered submitted in writing if the consumer mails it to the debt collector.",
+          "A consumer's dispute or request for the original creditor's name and address is considered submitted in writing if the consumer provides it through an electronic communication medium the debt collector accepts, such as an email address or website portal."
+        ]
+      },
+      {
+        "a": "12cfr1006.38:471f0e",
+        "b": "12cfr1006.38:df7a40",
+        "overlap": 0.8,
+        "statements": [
+          "A consumer's dispute or request for the original creditor's name and address is considered submitted in writing if the consumer mails it to the debt collector.",
+          "A consumer's dispute or request for the original creditor's name and address is considered submitted in writing if the consumer delivers it in person or by courier to the debt collector."
+        ]
+      },
+      {
+        "a": "15usc1692g(a)(4):9c3aa5",
+        "b": "15usc1692g(b):335d02",
+        "overlap": 0.75,
+        "statements": [
+          "The written notice must state that if the consumer disputes the debt in writing within thirty days, the debt collector will obtain verification of the debt or a copy of a judgment and mail it to the consumer.",
+          "If the consumer disputes the debt in writing within thirty days, the debt collector must cease collection of the debt until it obtains and mails verification of the debt or a copy of a judgment to the consumer."
+        ]
+      },
+      {
+        "a": "15usc1692g(b):335d02",
+        "b": "15usc1692g(b):444d19",
+        "overlap": 0.6,
+        "statements": [
+          "If the consumer disputes the debt in writing within thirty days, the debt collector must cease collection of the debt until it obtains and mails verification of the debt or a copy of a judgment to the consumer.",
+          "If the consumer requests the name and address of the original creditor in writing within thirty days, the debt collector must cease collection of the debt until it mails that information to the consumer."
+        ]
+      },
+      {
+        "a": "12cfr1006.42(a)(1):d66ae8",
+        "b": "12cfr1006.42(a)(1):70a414",
+        "overlap": 0.714,
+        "statements": [
+          "A debt collector who sends required disclosures in writing or electronically must do so in a manner reasonably expected to provide actual notice and in a form the consumer may keep and access later.",
+          "A debt collector who sends required disclosures in writing or electronically must do so in a manner that is reasonably expected to provide actual notice."
+        ]
+      },
+      {
+        "a": "12cfr1006.42(a)(1):70a414",
+        "b": "comment42(a)(1)-2:47fd99",
+        "overlap": 0.643,
+        "statements": [
+          "A debt collector who sends required disclosures in writing or electronically must do so in a manner that is reasonably expected to provide actual notice.",
+          "A debt collector who sends a required disclosure in writing or electronically and receives a notice that the disclosure was not delivered has not sent the disclosure in a manner that is reasonably expected to provide actual notice."
+        ]
+      },
+      {
+        "a": "15usc1692k(b)(1):96e410",
+        "b": "15usc1692k(b)(2):046f9b",
+        "overlap": 0.63,
+        "statements": [
+          "When determining liability in an individual action, the court considers the frequency and persistence of noncompliance, the nature of the noncompliance, and the extent to which it was intentional.",
+          "When determining liability in a class action, the court considers the frequency and persistence of noncompliance, the nature of the noncompliance, the resources of the debt collector, the number of persons adversely affected, and the extent to which the noncompliance was intentional."
+        ]
+      }
+    ]
+  },
+  "conflicts": [],
+  "differing_detail": [
+    {
+      "kind": "days",
+      "overlap": 0.684,
+      "rules": [
+        {
+          "id": "12cfr1006.22(c)(1):c662a4",
+          "values": [
+            "5"
+          ],
+          "statement": "A debt collector must not accept a check or other payment instrument postdated by more than five days unless the person is notified in writing of the intent to deposit it within a specified time window."
+        },
+        {
+          "id": "15usc1692f(2):0ca9db",
+          "values": [
+            "10",
+            "5"
+          ],
+          "statement": "A debt collector may not accept a check or other payment instrument postdated by more than five days unless the person is notified in writing of the intent to deposit it between three and ten business days before the deposit."
+        }
+      ]
+    }
+  ],
+  "problems": []
+}
