@@ -1,0 +1,515 @@
+{
+  "prompt_version": "extract-1",
+  "model": "z-ai/glm-5.2",
+  "kept": 496,
+  "dropped": 7,
+  "calls": {
+    "ok": 39
+  },
+  "tokens": 207123,
+  "per_call": [
+    {
+      "topic": "definitions",
+      "passage": "reg-f:1006.1",
+      "status": "ok",
+      "kept": 2,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1973
+    },
+    {
+      "topic": "definitions",
+      "passage": "reg-f:1006.2",
+      "status": "ok",
+      "kept": 19,
+      "dropped": [],
+      "notes": [],
+      "tokens": 11992
+    },
+    {
+      "topic": "definitions",
+      "passage": "reg-f:comment-1006.2",
+      "status": "ok",
+      "kept": 4,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2505
+    },
+    {
+      "topic": "definitions",
+      "passage": "fdcpa:1692a",
+      "status": "ok",
+      "kept": 15,
+      "dropped": [],
+      "notes": [
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one"
+      ],
+      "tokens": 6643
+    },
+    {
+      "topic": "communications",
+      "passage": "reg-f:1006.6",
+      "status": "ok",
+      "kept": 18,
+      "dropped": [],
+      "notes": [
+        "quote joined from 2 parts: 'a debt collector must not communicate or attempt to communic'",
+        "quote joined from 2 parts: 'The prohibitions in paragraphs (b)(1) through (3) of this se'",
+        "quote joined from 2 parts: 'The prohibition in paragraph (c)(1) of this section does not'",
+        "quote joined from 2 parts: 'The prohibition in paragraph (c)(1) of this section does not'"
+      ],
+      "tokens": 6465
+    },
+    {
+      "topic": "communications",
+      "passage": "reg-f:comment-1006.6",
+      "status": "ok",
+      "kept": 45,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "If a consumer initiates a communication at a time or place previously designated as inconvenient, the debt collector may respond once through the same medium, but must not communicate further at that time or place until the consumer says it is no longer inconvenient.",
+            "citation": "comment 6(b)(1)-2",
+            "evidence": [
+              "If a consumer initiates a communication with a debt collector at a time or from a place that the consumer previously designated as inconvenient, the debt collector may respond once at that time or place through the same medium of communication used by the consumer. After that response, § 1006.6(b)(1) prohibits the debt collector from communicating or attempting to communicate further with the consumer at that time or place until the consumer conveys that the time or place is no longer inconvenient, unless an exception in § 1006.6(b)(4) applies."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'If a consumer initiates a communication with a debt collector at a time or from '"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 29700
+    },
+    {
+      "topic": "communications",
+      "passage": "fdcpa:1692c",
+      "status": "ok",
+      "kept": 8,
+      "dropped": [],
+      "notes": [],
+      "tokens": 11151
+    },
+    {
+      "topic": "communications",
+      "passage": "cfpb-calls",
+      "status": "ok",
+      "kept": 16,
+      "dropped": [],
+      "notes": [
+        "removed citation '15 U.S.C. 1692d' from a guidance item",
+        "removed citation '12 CFR 1006.14(b)(1)' from a guidance item",
+        "removed citation '12 CFR 1006.14(b)(2)' from a guidance item"
+      ],
+      "tokens": 3390
+    },
+    {
+      "topic": "communications",
+      "passage": "cfpb-stop",
+      "status": "ok",
+      "kept": 18,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3331
+    },
+    {
+      "topic": "location",
+      "passage": "reg-f:1006.10",
+      "status": "ok",
+      "kept": 6,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1696
+    },
+    {
+      "topic": "location",
+      "passage": "reg-f:comment-1006.10",
+      "status": "ok",
+      "kept": 4,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2749
+    },
+    {
+      "topic": "location",
+      "passage": "fdcpa:1692b",
+      "status": "ok",
+      "kept": 7,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1767
+    },
+    {
+      "topic": "harassment",
+      "passage": "reg-f:1006.14",
+      "status": "ok",
+      "kept": 16,
+      "dropped": [],
+      "notes": [],
+      "tokens": 4017
+    },
+    {
+      "topic": "harassment",
+      "passage": "reg-f:comment-1006.14",
+      "status": "ok",
+      "kept": 20,
+      "dropped": [],
+      "notes": [],
+      "tokens": 13817
+    },
+    {
+      "topic": "harassment",
+      "passage": "fdcpa:1692d",
+      "status": "ok",
+      "kept": 7,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1561
+    },
+    {
+      "topic": "harassment",
+      "passage": "cfpb-calls",
+      "status": "ok",
+      "kept": 15,
+      "dropped": [],
+      "notes": [
+        "removed citation '15 U.S.C. 1692d(5)' from a guidance item",
+        "removed citation '12 CFR 1006.14(b)(2)(i)' from a guidance item",
+        "removed citation '12 CFR 1006.14(b)(2)(ii)' from a guidance item"
+      ],
+      "tokens": 3270
+    },
+    {
+      "topic": "false-representations",
+      "passage": "reg-f:1006.18",
+      "status": "ok",
+      "kept": 19,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that accounts have been turned over to innocent purchasers for value.",
+            "citation": "12 CFR 1006.18(b)(1)(vi)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (vi) Accounts have been turned over to innocent purchasers for value."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (vi) Accounts have be'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that documents are legal process.",
+            "citation": "12 CFR 1006.18(b)(1)(vii)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (vii) Documents are legal process."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (vii) Documents are l'"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not falsely represent or imply that documents are not legal process forms or do not require action by the consumer.",
+            "citation": "12 CFR 1006.18(b)(1)(viii)",
+            "evidence": [
+              "A debt collector must not falsely represent or imply that: (viii) Documents are not legal process forms or do not require action by the consumer."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not falsely represent or imply that: (viii) Documents are '"
+          ]
+        },
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not use any business, company, or organization name other than the true name of the debt collector's business, company, or organization.",
+            "citation": "12 CFR 1006.18(c)(4)",
+            "evidence": [
+              "A debt collector must not: (4) Use any business, company, or organization name other than the true name of the debt collector's business, company, or organization."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'A debt collector must not: (4) Use any business, company, or organization name o'"
+          ]
+        }
+      ],
+      "notes": [
+        "quote joined from 2 parts: 'A debt collector must not falsely represent or imply that: ('",
+        "quote joined from 2 parts: 'A debt collector must not falsely represent or imply that: ('",
+        "quote joined from 2 parts: 'A debt collector must not falsely represent or imply that: ('",
+        "quote joined from 2 parts: 'A debt collector must not falsely represent or imply that: ('",
+        "quote joined from 2 parts: 'A debt collector must not falsely represent: (ii) Any servic'",
+        "quote joined from 2 parts: 'A debt collector must not: (2) Communicate or threaten to co'",
+        "quote joined from 2 parts: 'A debt collector must not: (3) Use or distribute any written'"
+      ],
+      "tokens": 14980
+    },
+    {
+      "topic": "false-representations",
+      "passage": "reg-f:comment-1006.18",
+      "status": "ok",
+      "kept": 4,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2196
+    },
+    {
+      "topic": "false-representations",
+      "passage": "fdcpa:1692e",
+      "status": "ok",
+      "kept": 18,
+      "dropped": [],
+      "notes": [],
+      "tokens": 5646
+    },
+    {
+      "topic": "unfair-practices",
+      "passage": "reg-f:1006.22",
+      "status": "ok",
+      "kept": 14,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3340
+    },
+    {
+      "topic": "unfair-practices",
+      "passage": "reg-f:comment-1006.22",
+      "status": "ok",
+      "kept": 7,
+      "dropped": [],
+      "notes": [
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one"
+      ],
+      "tokens": 3953
+    },
+    {
+      "topic": "unfair-practices",
+      "passage": "fdcpa:1692f",
+      "status": "ok",
+      "kept": 11,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2515
+    },
+    {
+      "topic": "time-barred",
+      "passage": "reg-f:1006.26",
+      "status": "ok",
+      "kept": 4,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1398
+    },
+    {
+      "topic": "other-practices",
+      "passage": "reg-f:1006.30",
+      "status": "ok",
+      "kept": 14,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3586
+    },
+    {
+      "topic": "other-practices",
+      "passage": "reg-f:comment-1006.30",
+      "status": "ok",
+      "kept": 13,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must not sell, transfer for consideration, or place for collection a debt that the collector has been notified resulted from identity theft, as required by section 615(f)(1) of the Fair Credit Reporting Act.",
+            "citation": "15 U.S.C. 1681m(f)(1)",
+            "evidence": [
+              "Section 615(f)(1) of the Fair Credit Reporting Act (15 U.S.C. 1681m(f)(1)) states that no person shall sell, transfer for consideration, or place for collection a debt if such person has been notified under section 605B of the Fair Credit Reporting Act (15 U.S.C. 1681c-2) that the debt has resulted from identity theft."
+            ]
+          },
+          "reasons": [
+            "citation missing or unreadable: '15 U.S.C. 1681m(f)(1)'"
+          ]
+        }
+      ],
+      "notes": [],
+      "tokens": 4093
+    },
+    {
+      "topic": "other-practices",
+      "passage": "fdcpa:1692i",
+      "status": "ok",
+      "kept": 3,
+      "dropped": [],
+      "notes": [
+        "quote joined from 2 parts: 'Any debt collector who brings any legal action on a debt aga'",
+        "quote joined from 3 parts: '(2) in the case of an action not described in paragraph (1),'"
+      ],
+      "tokens": 1119
+    },
+    {
+      "topic": "other-practices",
+      "passage": "fdcpa:1692j",
+      "status": "ok",
+      "kept": 2,
+      "dropped": [],
+      "notes": [
+        "read a single quote given as a string as a list of one",
+        "read a single quote given as a string as a list of one"
+      ],
+      "tokens": 1429
+    },
+    {
+      "topic": "validation",
+      "passage": "reg-f:1006.34",
+      "status": "ok",
+      "kept": 36,
+      "dropped": [],
+      "notes": [],
+      "tokens": 9596
+    },
+    {
+      "topic": "validation",
+      "passage": "reg-f:comment-1006.34",
+      "status": "ok",
+      "kept": 31,
+      "dropped": [],
+      "notes": [],
+      "tokens": 11490
+    },
+    {
+      "topic": "validation",
+      "passage": "fdcpa:1692g",
+      "status": "ok",
+      "kept": 6,
+      "dropped": [
+        {
+          "item": {
+            "kind": "rule",
+            "statement": "A debt collector must send a consumer a written notice stating that upon the consumer's written request within thirty days, the debt collector will provide the name and address of the original creditor if different from the current creditor.",
+            "citation": "15 U.S.C. 1692g(a)(5)",
+            "evidence": [
+              "Within five days after the initial communication with a consumer in connection with the collection of any debt, a debt collector shall, unless the following information is contained in the initial communication or the consumer has paid the debt, send the consumer a written notice containing—\n\n(5) a statement that, upon the consumer's written request within the thirty-day period, the debt collector will provide the consumer with the name and address of the original creditor, if different from the current creditor."
+            ]
+          },
+          "reasons": [
+            "quote not in passage: 'Within five days after the initial communication with a consumer in connection w'"
+          ]
+        }
+      ],
+      "notes": [
+        "quote joined from 2 parts: 'Within five days after the initial communication with a cons'",
+        "quote joined from 2 parts: 'Within five days after the initial communication with a cons'",
+        "quote joined from 2 parts: 'Within five days after the initial communication with a cons'"
+      ],
+      "tokens": 6523
+    },
+    {
+      "topic": "validation",
+      "passage": "cfpb-validation",
+      "status": "ok",
+      "kept": 16,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2331
+    },
+    {
+      "topic": "disputes",
+      "passage": "reg-f:1006.38",
+      "status": "ok",
+      "kept": 9,
+      "dropped": [],
+      "notes": [],
+      "tokens": 6946
+    },
+    {
+      "topic": "disputes",
+      "passage": "reg-f:comment-1006.38",
+      "status": "ok",
+      "kept": 18,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3730
+    },
+    {
+      "topic": "disputes",
+      "passage": "fdcpa:1692g",
+      "status": "ok",
+      "kept": 15,
+      "dropped": [],
+      "notes": [],
+      "tokens": 3928
+    },
+    {
+      "topic": "disputes",
+      "passage": "fdcpa:1692h",
+      "status": "ok",
+      "kept": 2,
+      "dropped": [],
+      "notes": [],
+      "tokens": 807
+    },
+    {
+      "topic": "disputes",
+      "passage": "cfpb-dispute",
+      "status": "ok",
+      "kept": 13,
+      "dropped": [],
+      "notes": [],
+      "tokens": 2515
+    },
+    {
+      "topic": "disclosures",
+      "passage": "reg-f:1006.42",
+      "status": "ok",
+      "kept": 3,
+      "dropped": [],
+      "notes": [],
+      "tokens": 1495
+    },
+    {
+      "topic": "disclosures",
+      "passage": "reg-f:comment-1006.42",
+      "status": "ok",
+      "kept": 7,
+      "dropped": [],
+      "notes": [
+        "quote joined from 2 parts: 'In determining whether a debt collector has complied with th'"
+      ],
+      "tokens": 2549
+    },
+    {
+      "topic": "remedies",
+      "passage": "fdcpa:1692k",
+      "status": "ok",
+      "kept": 11,
+      "dropped": [],
+      "notes": [],
+      "tokens": 4931
+    }
+  ]
+}
