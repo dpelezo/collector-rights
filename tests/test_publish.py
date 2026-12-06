@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import psycopg
 import pytest
@@ -107,11 +108,19 @@ def test_rolling_back_to_a_release_never_loaded_is_refused() -> None:
 
 
 def test_the_cli_reports_and_needs_a_database(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
-    assert pub.main(["load"]) == 1  # no releases in the repo yet
+    assert pub.main(["load", "--releases", str(tmp_path / "releases.jsonl")]) == 1
     assert "no release yet" in capsys.readouterr().out
     assert pub.main(["status"]) == 0
     monkeypatch.delenv("DATABASE_URL")
     monkeypatch.delenv("KNOWLEDGE_DATABASE_URL", raising=False)
     assert pub.main(["status"]) == 1
+
+
+def test_an_unreachable_database_is_reported_not_a_traceback(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("KNOWLEDGE_DATABASE_URL", "postgresql://nobody@127.0.0.1:1/none")
+    assert pub.main(["status"]) == 1
+    assert "not published: can't reach the database" in capsys.readouterr().out

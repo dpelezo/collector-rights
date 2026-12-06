@@ -178,6 +178,9 @@ def main(argv: list[str] | None = None) -> int:
     except PublishError as exc:
         print(f"not published: {exc}")
         return 1
+    except psycopg.OperationalError as exc:
+        print(f"not published: can't reach the database ({str(exc).splitlines()[0]})")
+        return 1
     print(f"{target}: {happened}; current release is {target}.")
     return 0
 
