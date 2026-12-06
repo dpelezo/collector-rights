@@ -56,21 +56,21 @@ def answers(*replies: str) -> tuple[r.Complete, list[str]]:
     return complete, prompts
 
 
-async def test_an_item_quoting_the_same_words_matches_without_the_judge() -> None:
-    complete, prompts = answers()
-    found = item(
+async def test_every_entry_goes_to_the_judge_even_with_the_same_words() -> None:
+    same_words = item(
         "Don't tell third parties about the debt.", "state that the consumer owes any debt"
     )
-    m = await r.match(entry(), [found], complete)
-    assert (m.item, m.how, prompts) == (found.id, "evidence", [])
-
-
-async def test_a_short_overlap_isnt_enough_and_goes_to_the_judge() -> None:
-    other = item("Contact a third party once.", ONCE)
     complete, prompts = answers("NONE")
-    m = await r.match(entry(), [other], complete)
+    m = await r.match(entry(), [same_words], complete)
     assert (m.found, m.how) == (False, "judge")
-    assert "1. Contact a third party once." in prompts[0]
+    assert "1. Don't tell third parties about the debt." in prompts[0]
+
+
+async def test_the_judge_picks_by_number() -> None:
+    a, b = item("First fact.", ONCE), item("Second fact.", NOT_OWE)
+    complete, _ = answers("2")
+    m = await r.match(entry(), [a, b], complete)
+    assert (m.item, m.how) == (b.id, "judge")
 
 
 async def test_items_from_another_passage_are_not_candidates() -> None:
@@ -108,7 +108,7 @@ async def test_a_topic_with_no_items_misses_without_a_call() -> None:
 
 
 async def test_summary_reports_recall_per_split_with_intervals() -> None:
-    complete, _ = answers("NONE")
+    complete, _ = answers("1", "NONE")
     matches = await r.score(
         [entry(), entry("CH01", ONCE, statement="Once only.")],
         [item("Don't say they owe.", NOT_OWE)],

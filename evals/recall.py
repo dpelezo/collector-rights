@@ -1,13 +1,15 @@
 """Extraction recall (#126): how many catalog rules did an extraction run find?
 
 Each catalog entry (`evals/extraction_catalog/`) is matched against the items the run
-extracted from the same passage for the same topic (`candidates`), in two steps:
+extracted from the same passage for the same topic (`candidates`), by a judge: one call
+per entry shows those items, numbered, and asks which one states the same rule, or none.
+The judge must be a different model from the one that extracted (`report.json` names it).
 
-1. **Evidence, in code.** An item from the same passage whose quote covers at least half
-   of one of the entry's quotes states the same words, so it matches. No model needed.
-2. **A judge, for the rest.** One call per unmatched entry shows those items,
-   numbered, and asks which one states the same rule, or none. The judge must be a
-   different model from the one that extracted (`report.json` names it).
+An earlier version matched first by evidence in code (an item quoting the same words
+matched without a call). Against the owner's 28 hand labels it credited 4 entries the
+owner marked as not found: the same words can carry a different rule (the exception
+instead of the rule, one half of a two-part rule). So every entry goes to the judge, and
+`check-judge` measures exactly what `score` does.
 
 The judge's numbers count only once it agrees with hand labels (`judge_labels.jsonl`)
 on at least MIN_LABELS entries, at least MIN_AGREEMENT of the time: `check-judge`
@@ -38,16 +40,13 @@ from pydantic import BaseModel
 from app.llm import ChatClient, LLMError
 from evals.extraction import CATALOG, Entry, load_entries
 from evals.judges import chat_client
-from evals.rights import norm_text
 from evals.stats import rate
 from knowledge.extract import OUT, Extracted, load_items
-from knowledge.passages import passages
 
 LABELS = CATALOG / "judge_labels.jsonl"
 JUDGE_CHECK = CATALOG / "judge_check.json"
 MIN_LABELS = 24
 MIN_AGREEMENT = 0.9
-COVERED = 0.5  # share of an entry's quote an item's quote must cover
 
 Complete = Callable[[str], Awaitable[str]]
 
@@ -65,34 +64,7 @@ def candidates(entry: Entry, items: list[Extracted]) -> list[Extracted]:
     return [i for i in items if i.topic == entry.topic and i.passage == entry.passage]
 
 
-# ---- step 1: evidence ------------------------------------------------------------------
-
-
-def _span(text: str, quote: str) -> tuple[int, int] | None:
-    q = norm_text(quote)
-    start = text.find(q)
-    return None if start < 0 else (start, start + len(q))
-
-
-def evidence_match(entry: Entry, items: list[Extracted]) -> Extracted | None:
-    """The first item from the entry's passage whose quotes cover half of an entry quote."""
-    text = norm_text(passages()[entry.passage].text)
-    wanted = [s for q in entry.evidence if (s := _span(text, q))]
-    for item in items:
-        if item.passage != entry.passage:
-            continue
-        for quote in item.evidence:
-            got = _span(text, quote)
-            if got is None:
-                continue
-            for start, end in wanted:
-                overlap = min(end, got[1]) - max(start, got[0])
-                if overlap >= COVERED * (end - start):
-                    return item
-    return None
-
-
-# ---- step 2: the judge -----------------------------------------------------------------
+# ---- the judge -----------------------------------------------------------------
 
 PROMPT = """\
 A catalog rule about consumers' rights against debt collectors, and the facts an \
@@ -139,7 +111,7 @@ class Match:
     split: str
     topic: str
     item: str | None
-    how: str  # evidence, judge, none (no items in the topic), unreadable
+    how: str  # judge, none (no candidate items), unreadable
 
     @property
     def found(self) -> bool:
@@ -153,8 +125,6 @@ def _split(entry: Entry) -> str:
 async def match(entry: Entry, items: list[Extracted], complete: Complete | None) -> Match:
     topic_items = candidates(entry, items)
     split = _split(entry)
-    if hit := evidence_match(entry, topic_items):
-        return Match(entry.id, split, entry.topic, hit.id, "evidence")
     if not topic_items or complete is None:
         return Match(entry.id, split, entry.topic, None, "none")
     picked = parse(await complete(build_prompt(entry, topic_items)), len(topic_items))
@@ -230,7 +200,7 @@ class Agreement:
 async def check_judge(
     labels: list[Label], entries: list[Entry], items: list[Extracted], complete: Complete
 ) -> Agreement:
-    """Ask the judge about every labelled entry, skipping step 1, and compare."""
+    """Ask the judge about every labelled entry, as `score` does, and compare."""
     by_id = {e.id: e for e in entries}
     agreed = 0
     wrong: list[str] = []
