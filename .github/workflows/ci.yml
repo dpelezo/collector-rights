@@ -37,6 +37,8 @@ jobs:
         run: uv run pytest -m unit --cov-fail-under=80
       - name: Extracted knowledge still matches the sources
         run: uv run python -m knowledge.extract check
+      - name: The resolved draft release matches a fresh build
+        run: uv run python -m knowledge.resolve check
 
 # >>> recipe: postgres
   integration:
