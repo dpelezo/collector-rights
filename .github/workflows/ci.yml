@@ -39,6 +39,8 @@ jobs:
         run: uv run python -m knowledge.extract check
       - name: The resolved draft release matches a fresh build
         run: uv run python -m knowledge.resolve check
+      - name: Knowledge blocks are current, grounded and released consistently
+        run: uv run python -m knowledge.blocks check
 
 # >>> recipe: postgres
   integration:

@@ -22,6 +22,7 @@ dependencies = [
     "psycopg[binary,pool]>=3.3.9,<4",
     # <<< recipe: postgres
     "pydantic>=2.12,<3",
+    "pyyaml>=6.0.4,<7",
     "uvicorn>=0.44,<1",
 ]
 

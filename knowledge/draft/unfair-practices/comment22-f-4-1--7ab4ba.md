@@ -1,0 +1,19 @@
+---
+id: comment22(f)(4)-1:7ab4ba
+kind: example
+citation: comment 22(f)(4)-1
+topics:
+- unfair-practices
+sources:
+- passage: reg-f:comment-1006.22
+  citation: comment 22(f)(4)-1
+  evidence:
+  - For example, § 1006.22(f)(4) prohibits a debt collector from posting, in connection with the collection
+    of a debt, any message for a person on a social media web page if that web page is viewable by the
+    general public or the person's social media contacts.
+related:
+- comment22(f)(4)-1:4ae309
+eval_cases: []
+version: 1
+---
+A debt collector is prohibited from posting any message for a person on a social media web page in connection with the collection of a debt if that web page is viewable by the general public or the person's social media contacts.
