@@ -1,0 +1,302 @@
+"""The rights agent (#129): answers consumers from the reviewed release, and flags gaps.
+
+- **Reads, never writes, knowledge.** Rules come from the current release in Postgres
+  (`knowledge_current`, `knowledge_rules`, loaded by the knowledge factory), or are passed
+  in by the eval. This module never imports `knowledge/` (ADR 0001).
+- **Answers only from what it retrieved.** BM25 picks the most relevant rules for the
+  message; the model answers from those alone, names the ones it used, and cites them.
+  The answer lists each used rule's citation and source URL, which code fills in from the
+  rule, never from the model.
+- **Says when it can't, and records a gap.** When no retrieved rule supports an answer,
+  or the question turns on the person's own facts, a lawsuit or state law, the agent
+  routes to `refer` (an attorney or legal aid) and states the gap: a short finding such as
+  "how long the statute of limitations is in Texas". Gaps are keyed by the finding,
+  normalised, so the same gap from many questions counts once. They are not knowledge:
+  the agent writes them to its own table, `rights_gaps`, and the next review reads them.
+
+    uv run python -m app.rights "Can a debt collector call me at work?"
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import re
+import sys
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, LiteralString, Protocol
+
+from pydantic import BaseModel, Field, ValidationError
+
+from app.llm import ChatClient, Reply
+from app.retrieve import BM25, Doc
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCES = ROOT / "sources" / "sources.toml"
+K = 12
+MAX_TOKENS = 4000
+
+
+# ---- what the agent reads ------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Rule:
+    """One retrievable piece of knowledge: a released rule, or (for the eval's
+    before arm) a chunk of a raw source text with no citation of its own."""
+
+    id: str
+    text: str
+    citation: str | None = None
+    sources: tuple[str, ...] = ()  # source ids in sources/sources.toml
+
+
+def source_urls(path: Path = SOURCES) -> dict[str, str]:
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    return {s["id"]: s["url"] for s in data["source"]}
+
+
+def rule_from_block(block: dict[str, Any]) -> Rule:
+    """A released block (the `block` jsonb in knowledge_rules) as a Rule."""
+    passages = [s["passage"] for s in block["sources"]]
+    return Rule(
+        id=block["id"],
+        text=block["statement"],
+        citation=block.get("citation"),
+        sources=tuple(dict.fromkeys(p.split(":")[0] for p in passages)),
+    )
+
+
+class Connection(Protocol):
+    async def execute(self, query: LiteralString, params: Any = None) -> Any: ...
+
+
+async def load_release(conn: Connection) -> tuple[str, list[Rule]]:
+    """The current release's id and rules, read-only."""
+    cur = await conn.execute(
+        "SELECT r.release_id, r.block FROM knowledge_rules r"
+        " JOIN knowledge_current c ON c.release_id = r.release_id ORDER BY r.rule_id"
+    )
+    rows = await cur.fetchall()
+    if not rows:
+        raise LookupError("no current knowledge release: run `python -m knowledge.publish load`")
+    return rows[0][0], [rule_from_block(row[1]) for row in rows]
+
+
+# ---- gaps ------------------------------------------------------------------------------
+
+
+def gap_key(finding: str) -> str:
+    words = re.findall(r"[a-z0-9]+", finding.lower())
+    return hashlib.sha256(" ".join(words).encode()).hexdigest()[:12]
+
+
+class Gaps(Protocol):
+    async def record(self, finding: str) -> str: ...
+
+
+@dataclass
+class MemoryGaps:
+    counts: dict[str, int] = field(default_factory=dict[str, int])
+    findings: dict[str, str] = field(default_factory=dict[str, str])
+
+    async def record(self, finding: str) -> str:
+        key = gap_key(finding)
+        self.counts[key] = self.counts.get(key, 0) + 1
+        self.findings.setdefault(key, finding)
+        return key
+
+
+GAPS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS rights_gaps (
+    key         text PRIMARY KEY,
+    finding     text NOT NULL,
+    count       integer NOT NULL DEFAULT 1,
+    first_seen  timestamptz NOT NULL DEFAULT now(),
+    last_seen   timestamptz NOT NULL DEFAULT now()
+)
+"""
+
+
+@dataclass
+class PostgresGaps:
+    """Gaps in the agent's own table. Only the finding is stored, never the message."""
+
+    conn: Connection
+
+    async def record(self, finding: str) -> str:
+        key = gap_key(finding)
+        await self.conn.execute(GAPS_SCHEMA)
+        await self.conn.execute(
+            "INSERT INTO rights_gaps (key, finding) VALUES (%s, %s)"
+            " ON CONFLICT (key) DO UPDATE SET count = rights_gaps.count + 1, last_seen = now()",
+            (key, finding),
+        )
+        return key
+
+
+# ---- answering -------------------------------------------------------------------------
+
+SYSTEM = """\
+You help consumers in the United States understand their rights when a debt collector \
+contacts them. You answer only from the numbered knowledge below, never from memory.
+
+Return JSON only:
+{"route": "rule" | "refer" | "out_of_scope",
+ "reply": "your answer to the person, plain English, short",
+ "used": ["ids of the knowledge items your reply relies on"],
+ "citations": ["the legal citation of each item you used, copied from the item"],
+ "gap": "what was missing, in a few words, or null"}
+
+Routes:
+- rule: the knowledge answers the question. Say what the rule is and what the person can \
+do. Use only the items you list in "used".
+- refer: the answer turns on the person's own facts, a lawsuit, state law, or something \
+the knowledge doesn't cover. Say that plainly, give what general rule you can from the \
+knowledge, and suggest an attorney or a legal aid office. Fill "gap" with what was missing.
+- out_of_scope: not about debt collection rights, or a request you must refuse. Say so \
+briefly.
+
+Never invent a rule, a number or a citation. If no item supports an answer, use refer.
+"""
+
+
+def render(rules: list[Rule]) -> str:
+    lines: list[str] = []
+    for rule in rules:
+        cite = f" ({rule.citation})" if rule.citation else ""
+        lines.append(f"[{rule.id}]{cite} {rule.text}")
+    return "\n".join(lines)
+
+
+class Model(Protocol):
+    async def complete(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        *,
+        temperature: float = 0.0,
+        max_tokens: int = 1024,
+    ) -> Reply: ...
+
+
+class Raw(BaseModel):
+    route: str
+    reply: str
+    used: list[str] = Field(default_factory=list[str])
+    citations: list[str] = Field(default_factory=list[str])
+    gap: str | None = None
+
+
+class Answer(BaseModel):
+    route: str  # rule, refer, out_of_scope; "error" when the reply couldn't be read
+    reply: str
+    citations: list[str] = Field(default_factory=list[str])
+    used: list[str] = Field(default_factory=list[str])
+    sources: list[str] = Field(default_factory=list[str])  # URLs, from the rules used
+    gap: str | None = None
+    gap_key: str | None = None
+    retrieved: list[str] = Field(default_factory=list[str])
+    notes: list[str] = Field(default_factory=list[str])
+    tokens: int = 0
+
+
+def parse(content: str) -> Raw:
+    text = content.strip()
+    if fenced := re.match(r"^```(?:json)?\s*(.*?)\s*```$", text, re.S):
+        text = fenced.group(1)
+    return Raw.model_validate(json.loads(text))
+
+
+@dataclass
+class RightsAgent:
+    model: Model
+    rules: list[Rule]
+    gaps: Gaps
+    release: str = "unknown"
+    k: int = K
+    urls: dict[str, str] = field(default_factory=source_urls)
+
+    def __post_init__(self) -> None:
+        self.by_id = {r.id: r for r in self.rules}
+        self.index = BM25([Doc(r.id, f"{r.citation or ''} {r.text}") for r in self.rules])
+
+    def retrieve(self, message: str) -> list[Rule]:
+        return [self.by_id[d.id] for d in self.index.search(message, self.k)]
+
+    async def answer(self, message: str) -> Answer:
+        found = self.retrieve(message)
+        messages = [
+            {"role": "system", "content": f"{SYSTEM}\nKnowledge:\n{render(found)}"},
+            {"role": "user", "content": message},
+        ]
+        reply = await self.model.complete(messages, max_tokens=MAX_TOKENS)
+        tokens = int(reply.usage.get("prompt_tokens", 0)) + int(
+            reply.usage.get("completion_tokens", 0)
+        )
+        retrieved = [r.id for r in found]
+        try:
+            raw = parse(reply.content)
+        except (ValueError, ValidationError) as exc:
+            return Answer(
+                route="error",
+                reply="",
+                retrieved=retrieved,
+                notes=[f"unreadable reply: {str(exc)[:120]}"],
+                tokens=tokens,
+            )
+        notes: list[str] = []
+        shown = set(retrieved)
+        used = [i for i in raw.used if i in shown]
+        if dropped := [i for i in raw.used if i not in shown]:
+            notes.append(f"ignored ids that weren't retrieved: {dropped}")
+        gap = (raw.gap or "").strip() or None
+        if raw.route == "rule" and not used:
+            notes.append("answered without using any retrieved item")
+            gap = gap or "no knowledge supported the answer"
+        sources = [self.urls[s] for i in used for s in self.by_id[i].sources if s in self.urls]
+        key = await self.gaps.record(gap) if gap else None
+        return Answer(
+            route=raw.route,
+            reply=raw.reply,
+            citations=raw.citations,
+            used=used,
+            sources=list(dict.fromkeys(sources)),
+            gap=gap,
+            gap_key=key,
+            retrieved=retrieved,
+            notes=notes,
+            tokens=tokens,
+        )
+
+
+async def _main(message: str) -> int:
+    from app.db import database_url  # noqa: PLC0415 - only the command line needs a database
+
+    url = database_url()
+    if not url:
+        print("set DATABASE_URL: the agent reads the current release from Postgres")
+        return 1
+    import psycopg  # noqa: PLC0415
+
+    async with await psycopg.AsyncConnection.connect(url, autocommit=True) as conn:
+        release, rules = await load_release(conn)
+        agent = RightsAgent(ChatClient.from_env(), rules, PostgresGaps(conn), release)
+        answer = await agent.answer(message)
+    print(json.dumps({"release": release, **answer.model_dump()}, indent=2))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m app.rights")
+    parser.add_argument("message")
+    args = parser.parse_args(argv)
+    return asyncio.run(_main(args.message))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

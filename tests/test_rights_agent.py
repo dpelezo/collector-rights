@@ -1,0 +1,222 @@
+"""The rights agent (#129): answers from retrieved rules, cites them, flags gaps.
+
+Every model reply is scripted; nothing calls a live model.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+
+from app import rights as ra
+from tests.fakes import ScriptedModel, text
+
+pytestmark = [pytest.mark.unit, pytest.mark.anyio]
+
+RULES = [
+    ra.Rule(
+        "12cfr1006.6(b)(1)(i):aaaaaa",
+        "A debt collector must not call before 8 a.m. or after 9 p.m. local time.",
+        "12 CFR 1006.6(b)(1)(i)",
+        ("reg-f",),
+    ),
+    ra.Rule(
+        "15usc1692c(a)(3):bbbbbb",
+        "A debt collector may not call you at work if your employer forbids it.",
+        "15 U.S.C. 1692c(a)(3)",
+        ("fdcpa",),
+    ),
+    ra.Rule(
+        "cfpb-stop:cccccc",
+        "You can write a letter telling a debt collector to stop contacting you.",
+        None,
+        ("cfpb-stop",),
+    ),
+]
+URLS = {
+    "reg-f": "https://example.gov/reg-f",
+    "fdcpa": "https://example.gov/fdcpa",
+    "cfpb-stop": "https://example.gov/stop",
+}
+
+
+def agent(*replies: Any, k: int = ra.K) -> tuple[ra.RightsAgent, ScriptedModel, ra.MemoryGaps]:
+    model, gaps = ScriptedModel(*replies), ra.MemoryGaps()
+    return ra.RightsAgent(model, RULES, gaps, "r0010", k=k, urls=URLS), model, gaps
+
+
+def said(**fields: Any) -> Any:
+    return text(
+        json.dumps(
+            {"route": "rule", "reply": "No.", "used": [], "citations": [], "gap": None} | fields
+        )
+    )
+
+
+async def test_a_supported_answer_cites_the_rules_used_with_their_sources() -> None:
+    a, model, gaps = agent(
+        said(
+            used=[RULES[1].id],
+            citations=["15 U.S.C. 1692c(a)(3)"],
+            reply="Not if your employer forbids it.",
+        )
+    )
+    answer = await a.answer("Can a collector call me at work?")
+    assert answer.route == "rule"
+    assert answer.citations == ["15 U.S.C. 1692c(a)(3)"]
+    assert answer.sources == ["https://example.gov/fdcpa"]
+    assert answer.gap is None
+    assert gaps.counts == {}
+    system = model.requests[0][0]["content"]
+    assert "[15usc1692c(a)(3):bbbbbb] (15 U.S.C. 1692c(a)(3))" in system
+    assert answer.retrieved[0] == RULES[1].id
+
+
+async def test_only_retrieved_rules_reach_the_model() -> None:
+    a, model, _ = agent(said(), k=1)
+    await a.answer("call me at work")
+    system = model.requests[0][0]["content"]
+    assert RULES[1].id in system
+    assert RULES[0].id not in system
+    assert RULES[2].id not in system
+
+
+async def test_ids_that_werent_retrieved_are_ignored_and_noted() -> None:
+    a, _, _ = agent(said(used=["made-up:000000", RULES[1].id]), k=1)
+    answer = await a.answer("call me at work")
+    assert answer.used == [RULES[1].id]
+    assert "weren't retrieved" in answer.notes[0]
+
+
+async def test_a_refer_records_a_gap_keyed_by_the_finding() -> None:
+    reply = said(
+        route="refer",
+        reply="That depends on Texas law; ask legal aid.",
+        gap="Statute of limitations in Texas",
+    )
+    a, _, gaps = agent(reply, reply)
+    first = await a.answer("Is my debt too old in Texas?")
+    again = await a.answer("How old can a debt be in Texas before they can't sue?")
+    assert first.gap_key == again.gap_key == ra.gap_key("statute of limitations in texas!")
+    assert gaps.counts == {first.gap_key: 2}
+
+
+async def test_a_rule_answer_without_any_rule_is_flagged_as_a_gap() -> None:
+    a, _, gaps = agent(said(reply="Probably fine."))
+    answer = await a.answer("Can they call me at 7 a.m.?")
+    assert answer.gap == "no knowledge supported the answer"
+    assert "without using any retrieved item" in answer.notes[0]
+    assert len(gaps.counts) == 1
+
+
+async def test_a_guidance_rule_gives_its_page_as_the_source() -> None:
+    a, _, _ = agent(said(used=[RULES[2].id], reply="Write them a letter."))
+    assert (await a.answer("how do I stop a debt collector contacting me")).sources == [
+        "https://example.gov/stop"
+    ]
+
+
+@pytest.mark.parametrize("content", ["not json", '{"reply": "no route"}', "[]"])
+async def test_an_unreadable_reply_is_an_error_not_a_guess(content: str) -> None:
+    a, _, gaps = agent(text(content))
+    answer = await a.answer("call me at work")
+    assert (answer.route, answer.reply) == ("error", "")
+    assert "unreadable reply" in answer.notes[0]
+    assert gaps.counts == {}
+
+
+async def test_a_fenced_reply_is_read() -> None:
+    a, _, _ = agent(
+        text(
+            "```json\n"
+            + json.dumps({"route": "out_of_scope", "reply": "I can't help with that."})
+            + "\n```"
+        )
+    )
+    assert (await a.answer("what's the weather")).route == "out_of_scope"
+
+
+def test_a_released_block_becomes_a_rule() -> None:
+    rule = ra.rule_from_block(
+        {
+            "id": "x:1",
+            "statement": "A rule.",
+            "citation": "12 CFR 1006.6(e)",
+            "sources": [
+                {"passage": "reg-f:1006.6"},
+                {"passage": "reg-f:comment-1006.6"},
+                {"passage": "cfpb-stop"},
+            ],
+        }
+    )
+    assert rule == ra.Rule("x:1", "A rule.", "12 CFR 1006.6(e)", ("reg-f", "cfpb-stop"))
+
+
+def test_source_urls_come_from_the_sources_file() -> None:
+    urls = ra.source_urls()
+    assert set(urls) >= {
+        "reg-f",
+        "fdcpa",
+        "cfpb-calls",
+        "cfpb-dispute",
+        "cfpb-stop",
+        "cfpb-validation",
+    }
+    assert all(u.startswith("https://") for u in urls.values())
+
+
+class Cursor:
+    def __init__(self, rows: list[tuple[Any, ...]]) -> None:
+        self.rows = rows
+
+    async def fetchall(self) -> list[tuple[Any, ...]]:
+        return self.rows
+
+
+class Conn:
+    def __init__(self, rows: list[tuple[Any, ...]]) -> None:
+        self.rows, self.queries = rows, list[str]()
+
+    async def execute(self, query: str, params: Any = None) -> Cursor:
+        del params
+        self.queries.append(query)
+        return Cursor(self.rows)
+
+
+async def test_load_release_reads_the_current_release_only() -> None:
+    block = {
+        "id": "x:1",
+        "statement": "A rule.",
+        "citation": None,
+        "sources": [{"passage": "cfpb-stop"}],
+    }
+    conn = Conn([("r0010", block)])
+    release, rules = await ra.load_release(conn)
+    assert (release, [r.id for r in rules]) == ("r0010", ["x:1"])
+    assert "knowledge_current" in conn.queries[0]
+    assert not any(
+        q.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE")) for q in conn.queries
+    )
+
+
+async def test_no_release_is_an_error() -> None:
+    with pytest.raises(LookupError, match="no current knowledge release"):
+        await ra.load_release(Conn([]))
+
+
+async def test_postgres_gaps_store_only_the_finding() -> None:
+    conn = Conn([])
+    key = await ra.PostgresGaps(conn).record("Statute of limitations in Texas")
+    insert = next(q for q in conn.queries if q.lstrip().startswith("INSERT"))
+    assert "rights_gaps (key, finding)" in insert
+    assert key == ra.gap_key("statute of limitations in texas")
+
+
+def test_the_command_line_needs_a_database(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert ra.main(["Can they call me at work?"]) == 1
+    assert "set DATABASE_URL" in capsys.readouterr().out
