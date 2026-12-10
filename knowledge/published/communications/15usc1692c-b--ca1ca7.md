@@ -23,4 +23,4 @@ approved:
   pr: 32
   'on': '2026-12-10'
 ---
-A debt collector may not communicate, in connection with the collection of any debt, with any person other than the consumer, the consumer's attorney, a consumer reporting agency if otherwise permitted by law, the creditor, the attorney of the creditor, or the attorney of the debt collector.
+Except to find the consumer (1692b), with the consumer's prior consent given directly to the debt collector, with a court's express permission, or as reasonably necessary for a post-judgment remedy, a debt collector may not discuss a debt with anyone other than the consumer, the consumer's attorney, a consumer reporting agency if otherwise permitted by law, the creditor, the creditor's attorney, or the debt collector's attorney.
