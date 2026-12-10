@@ -280,3 +280,53 @@ async def test_for_items_without_citations_only_real_citations_are_kept() -> Non
 )
 def test_what_reads_as_a_citation(text: str, ok: bool) -> None:
     assert ra.looks_like_citation(text) is ok
+
+
+# ---- a comment cited brings the paragraph it interprets --------------------------------
+
+
+@pytest.mark.parametrize(
+    ("comment", "paragraph"),
+    [
+        ("comment 6(b)(3)-1", "12 CFR 1006.6(b)(3)"),
+        ("comment 22(f)(4)-1", "12 CFR 1006.22(f)(4)"),
+        ("comment 6(b)(1)(i)-2", "12 CFR 1006.6(b)(1)(i)"),
+        ("comment 6(d)(4)(ii)(C)-1", "12 CFR 1006.6(d)(4)(ii)(C)"),
+        ("comment 1006.30(a)(1)-3.i", "12 CFR 1006.30(a)(1)"),
+        ("Comment 14(b)(3)(ii)-1", "12 CFR 1006.14(b)(3)(ii)"),
+        ("12 CFR 1006.6(b)(3)", None),
+        ("15 U.S.C. 1692c(a)(3)", None),
+        ("comment on the rule", None),
+    ],
+)
+def test_a_comment_names_the_paragraph_it_interprets(comment: str, paragraph: str | None) -> None:
+    assert ra.interpreted(comment) == paragraph
+
+
+def test_the_paragraph_comes_first_and_is_not_repeated() -> None:
+    cites, notes = ra.with_interpreted(
+        ["comment 6(b)(3)-1", "comment 6(b)(3)-2", "15 U.S.C. 1692c(a)(3)"]
+    )
+    assert cites == [
+        "12 CFR 1006.6(b)(3)",
+        "comment 6(b)(3)-1",
+        "comment 6(b)(3)-2",
+        "15 U.S.C. 1692c(a)(3)",
+    ]
+    assert notes == ["added 12 CFR 1006.6(b)(3), which comment 6(b)(3)-1 interprets"]
+    already, none = ra.with_interpreted(["12 CFR 1006.6(b)(3)", "comment 6(b)(3)-1"])
+    assert (already, none) == (["12 CFR 1006.6(b)(3)", "comment 6(b)(3)-1"], [])
+
+
+async def test_an_answer_citing_a_comment_also_cites_its_paragraph() -> None:
+    comment = ra.Rule(
+        "comment6(b)(3)-1:dddddd",
+        "Saying you can't take personal calls at work is enough.",
+        "comment 6(b)(3)-1",
+        ("reg-f",),
+    )
+    model, gaps = ScriptedModel(said(used=[comment.id])), ra.MemoryGaps()
+    answer = await ra.RightsAgent(model, [comment], gaps, urls=URLS).answer(
+        "can they call me at work"
+    )
+    assert answer.citations == ["12 CFR 1006.6(b)(3)", "comment 6(b)(3)-1"]

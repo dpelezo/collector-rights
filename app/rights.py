@@ -191,6 +191,31 @@ def looks_like_citation(text: str) -> bool:
     return len(text) <= MAX_CITATION and bool(_CITATION.match(text))
 
 
+_COMMENT = re.compile(r"^comment\s+(?:1006\.)?(\d+)(\([a-z]\)(?:\([0-9a-zA-Z]+\))*)-\d+", re.I)
+
+
+def interpreted(citation: str) -> str | None:
+    """The Reg F paragraph an official comment interprets, read from its number:
+    "comment 6(b)(3)-1" -> "12 CFR 1006.6(b)(3)". None for anything else."""
+    found = _COMMENT.match(citation.strip())
+    return f"12 CFR 1006.{found.group(1)}{found.group(2)}" if found else None
+
+
+def with_interpreted(citations: list[str]) -> tuple[list[str], list[str]]:
+    """Each comment cited is preceded by the paragraph it interprets, rule first, as a
+    lawyer cites; a paragraph already cited isn't repeated. Returns (citations, notes)."""
+    out: list[str] = []
+    notes: list[str] = []
+    for citation in citations:
+        paragraph = interpreted(citation)
+        if paragraph and paragraph not in out and paragraph not in citations:
+            out.append(paragraph)
+            notes.append(f"added {paragraph}, which {citation} interprets")
+        if citation not in out:
+            out.append(citation)
+    return out, notes
+
+
 def citations_for(used: list[Rule], written: list[str]) -> tuple[list[str], list[str]]:
     """(citations, notes). A used item that carries a citation gives it, from code; the
     model's own citations count only when some used item carries none (a raw chunk, a
@@ -295,7 +320,8 @@ class RightsAgent:
             notes.append("answered without using any retrieved item")
             gap = gap or "no knowledge supported the answer"
         citations, cite_notes = citations_for([self.by_id[i] for i in used], raw.citations)
-        notes += cite_notes
+        citations, paragraph_notes = with_interpreted(citations)
+        notes += cite_notes + paragraph_notes
         sources = [self.urls[s] for i in used for s in self.by_id[i].sources if s in self.urls]
         key = await self.gaps.record(gap) if gap else None
         return Answer(
