@@ -16,4 +16,4 @@ approved:
   pr: 31
   'on': '2026-12-09'
 ---
-A debt collector must provide the validation information in a written notice sent as the initial communication to you or within five days of their first communication with you.
+Generally, a debt collector provides the validation information in a written notice sent as its first communication with you or within five days of it, by mail or electronically.
