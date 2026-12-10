@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from app.llm import BudgetExceededError, ChatClient
-from app.rights import MemoryGaps, Model, RightsAgent, Rule, rule_from_block
+from app.rights import MemoryGaps, Model, RightsAgent, Rule, rules_from_blocks
 from evals.rights import Case, Reply, Route, Score, load_cases, score
 from evals.stats import rate
 from knowledge.blocks import PUBLISHED, current, load_releases, read_blocks, release_hash
@@ -68,7 +68,7 @@ def release_rules() -> tuple[str, list[Rule]]:
     line = next((r for r in lines if r.id == release), None)
     if line is None or line.hash != release_hash(blocks):
         raise SystemExit("knowledge/published doesn't match the current release line")
-    return release or "none", [rule_from_block(b.model_dump(mode="json")) for b in blocks]
+    return release or "none", rules_from_blocks([b.data() for b in blocks])
 
 
 def rules_for(arm: str) -> tuple[str, list[Rule]]:

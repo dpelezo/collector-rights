@@ -66,10 +66,21 @@ class Block(BaseModel):
     topics: list[str] = Field(min_length=1)
     sources: list[BlockSource] = Field(min_length=1)
     related: list[str] = Field(default_factory=list[str])
+    # A guidance block can name the legal rules it explains, so an answer built on it
+    # can cite the law. Linked in review, like any other change to a block.
+    explains: list[str] = Field(default_factory=list[str])
     eval_cases: list[str] = Field(default_factory=list[str])
     version: int = 1
     approved: Approval | None = None
     statement: str = Field(min_length=10)
+
+    def data(self) -> dict[str, Any]:
+        """The block as stored and hashed; an empty `explains` is left out, so blocks
+        without links read and hash exactly as before the field existed."""
+        dumped = self.model_dump(mode="json")
+        if not dumped["explains"]:
+            del dumped["explains"]
+        return dumped
 
     @property
     def topic(self) -> str:
@@ -102,6 +113,8 @@ def slug(rule_id: str) -> str:
 
 def render(block: Block) -> str:
     front = block.model_dump(mode="json", exclude={"statement"}, exclude_none=True)
+    if not front["explains"]:
+        del front["explains"]
     head = yaml.safe_dump(front, sort_keys=False, allow_unicode=True, width=100)
     return f"---\n{head}---\n{block.statement}\n"
 
@@ -193,7 +206,7 @@ def build_drafts(
 
 def release_hash(blocks: list[Block]) -> str:
     """A hash of every published block's content; Postgres must read back the same."""
-    rows = sorted((b.model_dump(mode="json") for b in blocks), key=lambda r: r["id"])
+    rows = sorted((b.data() for b in blocks), key=lambda r: r["id"])
     body = json.dumps(rows, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(body.encode()).hexdigest()
 
@@ -297,7 +310,13 @@ def problems(root: Path = ROOT, resolved: Path = RESOLVED) -> list[str]:
     expected = build_drafts(resolved, root / "published", root / "rejected.jsonl")
     if {b.id: render(b) for b in drafts} != {b.id: render(b) for b in expected}:
         found.append("drafts are out of date: run `python -m knowledge.blocks draft`")
+    law = {b.id for b in published if b.citation}
     for block in published:
+        found += [
+            f"{block.id}: explains {target}, which isn't a published legal rule"
+            for target in block.explains
+            if target not in law
+        ]
         if block.approved is None:
             found.append(f"{block.id}: published without an approval")
         found += [f"{block.id}: {p}" for p in block_problems(block)]

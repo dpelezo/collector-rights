@@ -134,3 +134,13 @@ def test_a_new_database_starts_at_the_current_release() -> None:
     # r0001 was never loaded here: r0002 holds every rule, so it loads on its own.
     assert pub.load(url(), lines, second) == ("r0002", "loaded")
     assert pub.status(url())["current"]["rules"] == 2
+
+
+def test_a_block_with_links_loads_and_reads_back() -> None:
+    law = block(1)
+    guidance = block(2).model_copy(update={"citation": None, "explains": [law.id]})
+    lines = [release([law, guidance], [])]
+    assert pub.load(url(), lines, [law, guidance]) == ("r0001", "loaded")
+    with psycopg.connect(url()) as conn:
+        back = pub.read_back(conn, "r0001")
+    assert next(b for b in back if b.id == guidance.id).explains == [law.id]
