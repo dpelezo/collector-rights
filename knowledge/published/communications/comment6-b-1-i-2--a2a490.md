@@ -21,4 +21,4 @@ approved:
   pr: 33
   'on': '2026-12-10'
 ---
-If a debt collector has conflicting or ambiguous information about a consumer's location, it must communicate at a time that would be convenient in all locations where the consumer might be.
+If a debt collector has conflicting or ambiguous information about where the consumer is, it complies with the time rule by contacting the consumer at a time that would be convenient in every location where the consumer might be.
