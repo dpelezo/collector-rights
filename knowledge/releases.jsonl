@@ -4,3 +4,4 @@
 {"id":"r0004","hash":"77c3ac619486d8bddb3e0cf301b334bfa081c9a34f8b9789ecc83ef9b7f2552c","rules":186,"supersedes":"r0003","pr":26,"on":"2026-12-09","rollback_to":null}
 {"id":"r0005","hash":"5d8c3cf89ce523cea1233805361403be1a5a3de8690fb3eea32cd8c7918e3e39","rules":234,"supersedes":"r0004","pr":27,"on":"2026-12-09","rollback_to":null}
 {"id":"r0006","hash":"fd4490cc88f603f55a3af748b88b00903c70d455a012a23e3b62714098f40714","rules":291,"supersedes":"r0005","pr":28,"on":"2026-12-09","rollback_to":null}
+{"id":"r0007","hash":"8f15bd353c074485de41b9af5a05589438089a22fec275efb1dfd70ad4f3890e","rules":333,"supersedes":"r0006","pr":30,"on":"2026-12-09","rollback_to":null}
