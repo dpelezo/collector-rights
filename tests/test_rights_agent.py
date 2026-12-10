@@ -70,7 +70,7 @@ async def test_a_supported_answer_cites_the_rules_used_with_their_sources() -> N
     assert answer.gap is None
     assert gaps.counts == {}
     system = model.requests[0][0]["content"]
-    assert "[15usc1692c(a)(3):bbbbbb] (15 U.S.C. 1692c(a)(3))" in system
+    assert "[15usc1692c(a)(3):bbbbbb] cite: 15 U.S.C. 1692c(a)(3) | A debt collector" in system
     assert answer.retrieved[0] == RULES[1].id
 
 
@@ -220,3 +220,63 @@ def test_the_command_line_needs_a_database(
     monkeypatch.delenv("DATABASE_URL", raising=False)
     assert ra.main(["Can they call me at work?"]) == 1
     assert "set DATABASE_URL" in capsys.readouterr().out
+
+
+# ---- citations: from code when the knowledge carries them ------------------------------
+
+CHUNK = ra.Rule(
+    "reg-f:1006.6#3", "a time before 8:00 a.m. and after 9:00 p.m. local time", None, ("reg-f",)
+)
+
+
+async def test_used_rules_give_their_citations_whatever_the_model_writes() -> None:
+    pasted = f"(15 U.S.C. 1692c(a)(3)) {RULES[1].text}"
+    a, _, _ = agent(said(used=[RULES[1].id], citations=[pasted]))
+    answer = await a.answer("Can a collector call me at work?")
+    assert answer.citations == ["15 U.S.C. 1692c(a)(3)"]
+    assert answer.notes[-1] == "used items carry their own citations; the model's were not needed"
+
+
+async def test_a_rule_cited_without_writing_any_citation_is_still_cited() -> None:
+    a, _, _ = agent(said(used=[RULES[0].id, RULES[1].id], citations=[]))
+    answer = await a.answer("call me at work early in the morning")
+    assert set(answer.citations) == {"12 CFR 1006.6(b)(1)(i)", "15 U.S.C. 1692c(a)(3)"}
+
+
+async def test_for_items_without_citations_only_real_citations_are_kept() -> None:
+    model, gaps = (
+        ScriptedModel(
+            said(
+                used=[CHUNK.id],
+                citations=[
+                    "12 CFR 1006.6(b)(1)(i)",
+                    "In the absence of knowledge of circumstances to the contrary, a time",
+                ],
+            )
+        ),
+        ra.MemoryGaps(),
+    )
+    a = ra.RightsAgent(model, [CHUNK], gaps, urls=URLS)
+    answer = await a.answer("They called before 8 a.m.")
+    assert answer.citations == ["12 CFR 1006.6(b)(1)(i)"]
+    assert "isn't one" in answer.notes[-1]
+
+
+@pytest.mark.parametrize(
+    ("text", "ok"),
+    [
+        ("12 CFR 1006.6(b)(1)(i)", True),
+        ("15 U.S.C. 1692c(a)(1)", True),
+        ("15 USC 1692g", True),
+        ("comment 6(b)(3)-1", True),
+        ("\u00a7 1006.14(b)", True),
+        ("Debt collectors are generally prohibited from contacting you before 8 a.m.", False),
+        (
+            "12 CFR 1006.6 says a debt collector must not call you before 8 a.m. or after 9 p.m.",
+            False,
+        ),
+        ("the FDCPA", False),
+    ],
+)
+def test_what_reads_as_a_citation(text: str, ok: bool) -> None:
+    assert ra.looks_like_citation(text) is ok
