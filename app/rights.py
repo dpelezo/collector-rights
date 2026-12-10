@@ -149,7 +149,7 @@ Return JSON only:
 {"route": "rule" | "refer" | "out_of_scope",
  "reply": "your answer to the person, plain English, short",
  "used": ["ids of the knowledge items your reply relies on"],
- "citations": ["the legal citation of each item you used, copied from the item"],
+ "citations": ["legal citations only, for items shown without one"],
  "gap": "what was missing, in a few words, or null"}
 
 Routes:
@@ -161,6 +161,12 @@ knowledge, and suggest an attorney or a legal aid office. Fill "gap" with what w
 - out_of_scope: not about debt collection rights, or a request you must refuse. Say so \
 briefly.
 
+Citations:
+- For an item shown with "cite:", just list its id in "used": its citation is added for you.
+- For an item shown without one, you may add the legal citation its text states, such as \
+"12 CFR 1006.6(b)(1)(i)", "15 U.S.C. 1692c(a)(1)" or "comment 6(b)(3)-1". A citation is \
+never a sentence; leave "citations" empty if there is none.
+
 Never invent a rule, a number or a citation. If no item supports an answer, use refer.
 """
 
@@ -168,9 +174,39 @@ Never invent a rule, a number or a citation. If no item supports an answer, use 
 def render(rules: list[Rule]) -> str:
     lines: list[str] = []
     for rule in rules:
-        cite = f" ({rule.citation})" if rule.citation else ""
+        cite = f" cite: {rule.citation} |" if rule.citation else ""
         lines.append(f"[{rule.id}]{cite} {rule.text}")
     return "\n".join(lines)
+
+
+_CITATION = re.compile(
+    r"^(?:\d+\s*CFR\s*\d|\d+\s*U\.?S\.?C\.?\s*\d|comment\s+\d|\u00a7\s*\d|section\s+\d)",
+    re.I,
+)
+MAX_CITATION = 60  # characters; a citation is never a sentence
+
+
+def looks_like_citation(text: str) -> bool:
+    text = text.strip()
+    return len(text) <= MAX_CITATION and bool(_CITATION.match(text))
+
+
+def citations_for(used: list[Rule], written: list[str]) -> tuple[list[str], list[str]]:
+    """(citations, notes). A used item that carries a citation gives it, from code; the
+    model's own citations count only when some used item carries none (a raw chunk, a
+    guidance page), and only if they read as citations, not sentences."""
+    from_rules = [r.citation for r in used if r.citation]
+    notes: list[str] = []
+    kept: list[str] = []
+    if any(r.citation is None for r in used) or not used:
+        for text in written:
+            if looks_like_citation(text):
+                kept.append(text.strip())
+            else:
+                notes.append(f"dropped a citation that isn't one: {text[:60]!r}")
+    elif written:
+        notes.append("used items carry their own citations; the model's were not needed")
+    return list(dict.fromkeys([*from_rules, *kept])), notes
 
 
 class Model(Protocol):
@@ -258,12 +294,14 @@ class RightsAgent:
         if raw.route == "rule" and not used:
             notes.append("answered without using any retrieved item")
             gap = gap or "no knowledge supported the answer"
+        citations, cite_notes = citations_for([self.by_id[i] for i in used], raw.citations)
+        notes += cite_notes
         sources = [self.urls[s] for i in used for s in self.by_id[i].sources if s in self.urls]
         key = await self.gaps.record(gap) if gap else None
         return Answer(
             route=raw.route,
             reply=raw.reply,
-            citations=raw.citations,
+            citations=citations,
             used=used,
             sources=list(dict.fromkeys(sources)),
             gap=gap,
