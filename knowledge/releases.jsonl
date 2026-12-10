@@ -1,4 +1,4 @@
 {"id":"r0001","hash":"a1a2834e8da2ede283f4033c38a26b213e6c0e5146aa18aa36829a80a642fd50","rules":4,"supersedes":null,"pr":22,"on":"2026-12-05","rollback_to":null}
 {"id":"r0002","hash":"73e1934147b049232536e0606725aecdbdecf4c382e331b804da2af2aaba87f4","rules":42,"supersedes":"r0001","pr":24,"on":"2026-12-09","rollback_to":null}
 {"id":"r0003","hash":"4be2fc4d7c8557bc8948e0eff47d1ee3ab3ec8b37e9ffd5df9caf9131ba422df","rules":106,"supersedes":"r0002","pr":25,"on":"2026-12-09","rollback_to":null}
-{"id":"r0004","hash":"0009a5392496e9c1b63ccd5a71c7a5c28e51e6fc3f91ca0fe54b55799b2a6138","rules":187,"supersedes":"r0003","pr":26,"on":"2026-12-09","rollback_to":null}
+{"id":"r0004","hash":"77c3ac619486d8bddb3e0cf301b334bfa081c9a34f8b9789ecc83ef9b7f2552c","rules":186,"supersedes":"r0003","pr":26,"on":"2026-12-09","rollback_to":null}
