@@ -188,8 +188,8 @@ def test_the_repo_check_passes_and_catches_a_hand_edit(tmp_path: Path) -> None:
     assert kb.problems() == []
     root = _repo_copy(tmp_path)
     assert kb.problems(root) == []
-    path = next((root / "draft").rglob("*.md"))
-    path.write_text(path.read_text().replace("debt", "bill", 1))
+    path = next(iter(sorted((root / "draft").rglob("*.md"))))
+    path.write_text(path.read_text().rstrip("\n") + " Edited by hand.\n")
     assert "drafts are out of date" in kb.problems(root)[0]
 
 
