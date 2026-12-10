@@ -330,3 +330,68 @@ async def test_an_answer_citing_a_comment_also_cites_its_paragraph() -> None:
         "can they call me at work"
     )
     assert answer.citations == ["12 CFR 1006.6(b)(3)", "comment 6(b)(3)-1"]
+
+
+# ---- a guidance rule linked to the law cites that law ------------------------------------
+
+
+def _block(
+    bid: str, statement: str, citation: str | None, passage: str, explains: list[str] | None = None
+) -> dict[str, Any]:
+    block: dict[str, Any] = {
+        "id": bid,
+        "statement": statement,
+        "citation": citation,
+        "sources": [{"passage": passage}],
+    }
+    if explains:
+        block["explains"] = explains
+    return block
+
+
+def test_rules_from_blocks_give_guidance_the_citations_it_explains() -> None:
+    rules = ra.rules_from_blocks(
+        [
+            _block("law:1", "No calls before 8 a.m.", "12 CFR 1006.6(b)(1)(i)", "reg-f:1006.6"),
+            _block(
+                "cfpb-calls:1",
+                "They can't call you before 8 a.m.",
+                None,
+                "cfpb-calls",
+                ["law:1", "missing:0"],
+            ),
+            _block("cfpb-stop:1", "Write them a letter.", None, "cfpb-stop"),
+        ]
+    )
+    assert [r.cites for r in rules] == [
+        ("12 CFR 1006.6(b)(1)(i)",),
+        ("12 CFR 1006.6(b)(1)(i)",),
+        (),
+    ]
+
+
+async def test_an_answer_built_on_linked_guidance_cites_the_law() -> None:
+    rules = ra.rules_from_blocks(
+        [
+            _block("law:1", "No calls before 8 a.m.", "12 CFR 1006.6(b)(1)(i)", "reg-f:1006.6"),
+            _block(
+                "cfpb-calls:1",
+                "Debt collectors can't call you before 8 a.m.",
+                None,
+                "cfpb-calls",
+                ["law:1"],
+            ),
+        ]
+    )
+    model, gaps = (
+        ScriptedModel(said(used=["cfpb-calls:1"], citations=["a pasted sentence, not a citation"])),
+        ra.MemoryGaps(),
+    )
+    agent_ = ra.RightsAgent(
+        model, rules, gaps, urls={**URLS, "cfpb-calls": "https://example.gov/calls"}
+    )
+    answer = await agent_.answer("can they call before 8am")
+    assert answer.citations == ["12 CFR 1006.6(b)(1)(i)"]
+    assert answer.sources == ["https://example.gov/calls"]
+    system = model.requests[0][0]["content"]
+    assert "[cfpb-calls:1] cite: 12 CFR 1006.6(b)(1)(i) | Debt collectors" in system

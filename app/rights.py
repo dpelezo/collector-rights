@@ -26,7 +26,7 @@ import json
 import re
 import sys
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, LiteralString, Protocol
 
@@ -53,11 +53,30 @@ class Rule:
     text: str
     citation: str | None = None
     sources: tuple[str, ...] = ()  # source ids in sources/sources.toml
+    # For a guidance rule linked in review to the legal rules it explains: their
+    # citations, so an answer built on the guidance can cite the law.
+    explained: tuple[str, ...] = ()
+
+    @property
+    def cites(self) -> tuple[str, ...]:
+        return (self.citation,) if self.citation else self.explained
 
 
 def source_urls(path: Path = SOURCES) -> dict[str, str]:
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     return {s["id"]: s["url"] for s in data["source"]}
+
+
+def rules_from_blocks(blocks: list[dict[str, Any]]) -> list[Rule]:
+    """A release's blocks as Rules, with each guidance rule given the citations of the
+    legal rules it explains."""
+    citation = {b["id"]: b.get("citation") for b in blocks}
+    rules: list[Rule] = []
+    for block in blocks:
+        rule = rule_from_block(block)
+        linked = tuple(c for i in block.get("explains", []) if (c := citation.get(i)))
+        rules.append(replace(rule, explained=linked) if linked else rule)
+    return rules
 
 
 def rule_from_block(block: dict[str, Any]) -> Rule:
@@ -84,7 +103,7 @@ async def load_release(conn: Connection) -> tuple[str, list[Rule]]:
     rows = await cur.fetchall()
     if not rows:
         raise LookupError("no current knowledge release: run `python -m knowledge.publish load`")
-    return rows[0][0], [rule_from_block(row[1]) for row in rows]
+    return rows[0][0], rules_from_blocks([row[1] for row in rows])
 
 
 # ---- gaps ------------------------------------------------------------------------------
@@ -174,7 +193,7 @@ Never invent a rule, a number or a citation. If no item supports an answer, use 
 def render(rules: list[Rule]) -> str:
     lines: list[str] = []
     for rule in rules:
-        cite = f" cite: {rule.citation} |" if rule.citation else ""
+        cite = f" cite: {'; '.join(rule.cites)} |" if rule.cites else ""
         lines.append(f"[{rule.id}]{cite} {rule.text}")
     return "\n".join(lines)
 
@@ -220,10 +239,10 @@ def citations_for(used: list[Rule], written: list[str]) -> tuple[list[str], list
     """(citations, notes). A used item that carries a citation gives it, from code; the
     model's own citations count only when some used item carries none (a raw chunk, a
     guidance page), and only if they read as citations, not sentences."""
-    from_rules = [r.citation for r in used if r.citation]
+    from_rules = [c for r in used for c in r.cites]
     notes: list[str] = []
     kept: list[str] = []
-    if any(r.citation is None for r in used) or not used:
+    if any(not r.cites for r in used) or not used:
         for text in written:
             if looks_like_citation(text):
                 kept.append(text.strip())

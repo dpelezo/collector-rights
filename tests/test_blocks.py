@@ -235,3 +235,43 @@ def test_draft_check_cli(capsys: pytest.CaptureFixture[str]) -> None:
     published, drafts = (int(n) for n in re.findall(r"(\d+) (?:published|drafts)", out))
     assert published + drafts + len(kb.load_rejected()) == 488
     assert out.endswith("0 problems.\n")
+
+
+# ---- guidance blocks can name the legal rules they explain --------------------------
+
+
+def test_explains_round_trips_and_is_left_out_when_empty() -> None:
+    plain = block()
+    linked = block(explains=["15usc1692b(2):fff000"])
+    assert "explains" not in kb.render(plain)
+    assert "explains" not in plain.data()
+    assert "explains:\n- 15usc1692b(2):fff000\n" in kb.render(linked)
+    assert kb.parse(kb.render(linked)) == linked
+    assert kb.release_hash([plain]) != kb.release_hash([linked])
+
+
+def test_the_hash_of_a_block_without_links_is_unchanged() -> None:
+    b = block()
+    legacy = sorted([b.model_dump(mode="json", exclude={"explains"})], key=lambda r: r["id"])
+    import hashlib  # noqa: PLC0415
+    import json as _json  # noqa: PLC0415
+
+    body = _json.dumps(legacy, sort_keys=True, ensure_ascii=False)
+    assert kb.release_hash([b]) == hashlib.sha256(body.encode()).hexdigest()
+
+
+def test_explains_must_name_a_published_legal_rule(tmp_path: Path) -> None:
+    root = _repo_copy(tmp_path)
+    path = next(iter(sorted((root / "published").rglob("cfpb-*.md"))))
+    guidance = kb.parse(path.read_text())
+    other_guidance = next(
+        b for b in kb.read_blocks(root / "published") if not b.citation and b.id != guidance.id
+    )
+    path.write_text(
+        kb.render(guidance.model_copy(update={"explains": [other_guidance.id, "nope:000000"]}))
+    )
+    found = kb.problems(root)
+    assert any(
+        f"explains {other_guidance.id}, which isn't a published legal rule" in p for p in found
+    )
+    assert any("explains nope:000000" in p for p in found)

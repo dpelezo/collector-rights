@@ -107,7 +107,7 @@ def _insert(conn: psycopg.Connection[TupleRow], line: Release, blocks: list[Bloc
                     b.citation,
                     b.topics,
                     b.statement,
-                    Jsonb(b.model_dump(mode="json")),
+                    Jsonb(b.data()),
                 )
                 for b in blocks
             ],
