@@ -180,13 +180,27 @@ def _repo_copy(tmp_path: Path) -> Path:
     return root
 
 
+def _unreviewed(tmp_path: Path) -> Path:
+    """Every resolved rule as a draft, as before any review: independent of the repo's state."""
+    root = tmp_path / "fresh"
+    kb.write_blocks(
+        kb.build_drafts(published=root / "published", rejected=root / "rejected.jsonl"),
+        root / "draft",
+    )
+    return root
+
+
 def _a_draft_topic(root: Path) -> str:
     return sorted(p.name for p in (root / "draft").iterdir() if p.is_dir())[0]
 
 
-def test_the_repo_check_passes_and_catches_a_hand_edit(tmp_path: Path) -> None:
+def test_the_repo_check_passes(tmp_path: Path) -> None:
     assert kb.problems() == []
-    root = _repo_copy(tmp_path)
+    assert kb.problems(_repo_copy(tmp_path)) == []
+
+
+def test_the_check_catches_a_hand_edited_draft(tmp_path: Path) -> None:
+    root = _unreviewed(tmp_path)
     assert kb.problems(root) == []
     path = next(iter(sorted((root / "draft").rglob("*.md"))))
     path.write_text(path.read_text().rstrip("\n") + " Edited by hand.\n")
@@ -194,7 +208,7 @@ def test_the_repo_check_passes_and_catches_a_hand_edit(tmp_path: Path) -> None:
 
 
 def test_published_blocks_must_be_approved_and_named_by_id(tmp_path: Path) -> None:
-    root = _repo_copy(tmp_path)
+    root = _unreviewed(tmp_path)
     topic = _a_draft_topic(root)
     kb.approve(topic, pr=999, on="2026-12-06", root=root)
     assert kb.problems(root) == []
