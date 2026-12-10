@@ -1,0 +1,67 @@
+name: rights eval, before and after
+
+# Paid: the M4 gate (#130). The rights agent answers all approved cases twice with the
+# same model: once retrieving from the raw source texts (before), once from the reviewed
+# release (after). Runs only when started from the Actions tab, with a token budget per
+# arm. Results, the comparison and the recorded replies go to a new branch,
+# eval/rights-run-<run id>, for a results-only pull request; main is never touched.
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Model id (OpenRouter)
+        default: z-ai/glm-5.2
+        required: true
+      budget:
+        description: Token budget per arm, prompt + completion
+        default: "300000"
+        required: true
+
+permissions: {}
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # to push the eval/rights-run-<id> branch, never main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - name: Install (fails if uv.lock is out of date)
+        run: uv sync --locked
+      - name: Before (raw sources) and after (reviewed release)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_MODEL: ${{ inputs.model }}
+          LLM_TOKEN_BUDGET: ${{ inputs.budget }}
+          LLM_RECORDING: record
+        run: |
+          mkdir -p evals/results/rights
+          for arm in raw release; do
+            LLM_RECORDING_PATH="evals/results/rights/$arm-recording.jsonl" \
+              uv run python -m evals.rights_run --arm "$arm" --out "evals/results/rights/$arm.json"
+          done
+      - name: Compare, case by case
+        if: always()
+        run: |
+          uv run python -m evals.compare evals/results/rights/raw.json evals/results/rights/release.json \
+            | tee evals/results/rights/compare.txt
+      - name: Push the results to their own branch, for review
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          branch="eval/rights-run-$RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$branch"
+          git add evals/results/rights/
+          git commit --message "eval: rights before/after run $RUN_ID"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
