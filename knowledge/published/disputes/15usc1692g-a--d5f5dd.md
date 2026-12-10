@@ -22,4 +22,4 @@ approved:
   pr: 28
   'on': '2026-12-09'
 ---
-A debt collector must send the consumer a written notice within five days after the initial communication in connection with collecting a debt.
+Within five days after its initial communication with a consumer about a debt, a debt collector must send the consumer a written notice, unless that information was in the initial communication or the consumer has paid the debt.
