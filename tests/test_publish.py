@@ -124,3 +124,13 @@ def test_an_unreachable_database_is_reported_not_a_traceback(
     monkeypatch.setenv("KNOWLEDGE_DATABASE_URL", "postgresql://nobody@127.0.0.1:1/none")
     assert pub.main(["status"]) == 1
     assert "not published: can't reach the database" in capsys.readouterr().out
+
+
+def test_a_new_database_starts_at_the_current_release() -> None:
+    first = [block(1)]
+    lines = [release(first, [])]
+    second = [block(1), block(2)]
+    lines.append(release(second, lines))
+    # r0001 was never loaded here: r0002 holds every rule, so it loads on its own.
+    assert pub.load(url(), lines, second) == ("r0002", "loaded")
+    assert pub.status(url())["current"]["rules"] == 2

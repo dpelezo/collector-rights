@@ -8,6 +8,9 @@ back to DATABASE_URL), never `app.db` (ADR 0001).
 - Loading the same release again changes nothing.
 - The same release id with different content is refused.
 - Reading the release back must give the hash on its release line.
+- A database that never saw the earlier releases starts at the current one: each release
+  holds every published rule, so nothing depends on the ones before it. Git keeps the
+  history; `supersedes` is recorded for reference.
 - A rollback line moves the pointer to a release already loaded; nothing is deleted.
 
     uv run python -m knowledge.publish load
@@ -43,7 +46,7 @@ CREATE TABLE IF NOT EXISTS knowledge_releases (
     id          text PRIMARY KEY,
     hash        text NOT NULL,
     rules       integer NOT NULL,
-    supersedes  text REFERENCES knowledge_releases (id),
+    supersedes  text,  -- recorded, not required: a new database starts at the current release
     pr          integer NOT NULL,
     released_on date NOT NULL,
     loaded_at   timestamptz NOT NULL DEFAULT now()
@@ -133,12 +136,6 @@ def load(url: str, releases: list[Release], published: list[Block]) -> tuple[str
         else:
             if release_hash(published) != line.hash:
                 raise PublishError(f"{target}: the published blocks don't match its hash")
-            if line.supersedes:
-                supersedes = conn.execute(
-                    "SELECT 1 FROM knowledge_releases WHERE id = %s", (line.supersedes,)
-                ).fetchone()
-                if supersedes is None:
-                    raise PublishError(f"{target} supersedes {line.supersedes}, never loaded")
             _insert(conn, line, published)
             happened = "loaded"
         if release_hash(read_back(conn, target)) != line.hash:
