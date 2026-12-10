@@ -1,0 +1,5 @@
+before: rights agent, raw (z-ai/glm-5.2)  12/37 (32.4%, 95% CI 19.6%-48.5%)
+after:  rights agent, release (z-ai/glm-5.2)  19/37 (51.4%, 95% CI 35.9%-66.6%)
+fixed:  8  H04, H09, H18, T01, T03, T09, T10, T11
+broken: 1  H02
+paired test on the 9 changed cases: p = 0.039
