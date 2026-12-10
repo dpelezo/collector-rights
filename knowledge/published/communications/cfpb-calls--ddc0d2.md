@@ -12,11 +12,14 @@ sources:
   evidence:
   - You have a right to ask a debt collector to stop contacting you.
 related: []
+explains:
+- 12cfr1006.6(c)(1):48d679
+- 15usc1692c(c):d78c9d
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 32
+  pr: 43
   'on': '2026-12-10'
 ---
 You have a right to ask a debt collector to stop contacting you.

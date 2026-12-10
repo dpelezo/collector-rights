@@ -8,3 +8,4 @@
 {"id":"r0008","hash":"f3cd0bf1fdd9b0805a15b1735840a916d96f40cbf5019b5863e73e6efa4cea46","rules":379,"supersedes":"r0007","pr":31,"on":"2026-12-09","rollback_to":null}
 {"id":"r0009","hash":"0959568db396ed85f1e73c16c1736830fba8a7dae051e33015730dfbe9293a2d","rules":439,"supersedes":"r0008","pr":32,"on":"2026-12-10","rollback_to":null}
 {"id":"r0010","hash":"17d03d89e70ce796fab96ce91a0f9252ac342c275066d8463d73da5695880a8d","rules":484,"supersedes":"r0009","pr":33,"on":"2026-12-10","rollback_to":null}
+{"id":"r0011","hash":"77f8caf97c85c7251c80fcef1a93c0b30d5b14180e450100082ca2733fbad555","rules":484,"supersedes":"r0010","pr":43,"on":"2026-12-10","rollback_to":null}

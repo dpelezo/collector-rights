@@ -14,11 +14,13 @@ sources:
   - '"Placing a telephone call" includes telephone calls that the debt collector makes and that go into
     voicemail.'
 related: []
+explains:
+- comment14(b)(3)(ii)-1:2894ef
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 32
+  pr: 43
   'on': '2026-12-10'
 ---
 Placing a telephone call includes telephone calls that the debt collector makes and that go into voicemail.

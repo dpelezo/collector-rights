@@ -8,11 +8,13 @@ sources:
   evidence:
   - it may be sent by mail or electronically.
 related: []
+explains:
+- 12cfr1006.34(a)(1):fe8432
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 31
-  'on': '2026-12-09'
+  pr: 43
+  'on': '2026-12-10'
 ---
 A debt collector may send the validation notice by mail or electronically.

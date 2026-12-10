@@ -8,11 +8,13 @@ sources:
   evidence:
   - The account number associated with the debt (if any)
 related: []
+explains:
+- 12cfr1006.34(c)(2)(iv):90a8c9
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 31
-  'on': '2026-12-09'
+  pr: 43
+  'on': '2026-12-10'
 ---
 The validation notice must include the account number associated with the debt, if any.

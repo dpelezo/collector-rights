@@ -8,11 +8,13 @@ sources:
   evidence:
   - You should dispute a debt if you believe you don't owe it or the information and amount is incorrect.
 related: []
+explains:
+- 12cfr1006.38(d)(2):d4d8fa
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 28
-  'on': '2026-12-09'
+  pr: 43
+  'on': '2026-12-10'
 ---
 You should dispute a debt if you believe you don't owe it or the information and amount is incorrect.

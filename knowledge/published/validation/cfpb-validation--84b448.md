@@ -10,11 +10,13 @@ sources:
     since a particular date
 related:
 - 12cfr1006.34(c)(2)(viii):f74ecb
+explains:
+- 12cfr1006.34(c)(2)(viii):f74ecb
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 31
-  'on': '2026-12-09'
+  pr: 43
+  'on': '2026-12-10'
 ---
 The validation notice must include an itemization of the current amount of the debt that reflects interest, fees, payments, and credits since a particular date.

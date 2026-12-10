@@ -9,11 +9,14 @@ sources:
   - Under the debt collection rule, debt collectors have to provide you with certain information about
     your debt, known as validation information.
 related: []
+explains:
+- 12cfr1006.34(a)(1):fe8432
+- 15usc1692g(a):d5f5dd
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 31
-  'on': '2026-12-09'
+  pr: 43
+  'on': '2026-12-10'
 ---
 A debt collector must provide you with certain information about your debt, known as validation information.
