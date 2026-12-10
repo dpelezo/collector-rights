@@ -14,11 +14,14 @@ sources:
   - There are laws to prohibit debt collectors from placing repeated or continuous telephone calls to
     annoy, abuse, or harass you or others who share your phone number.
 related: []
+explains:
+- 12cfr1006.14(b)(1):1537e5
+- 15usc1692d(5):38e08f
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 32
+  pr: 43
   'on': '2026-12-10'
 ---
 Debt collectors are prohibited from placing repeated or continuous telephone calls to annoy, abuse, or harass you or others who share your phone number.

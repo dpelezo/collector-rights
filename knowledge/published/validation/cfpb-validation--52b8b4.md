@@ -8,11 +8,14 @@ sources:
   evidence:
   - The name of the creditor you owe the debt to
 related: []
+explains:
+- 12cfr1006.34(c)(2)(v):105c59
+- 15usc1692g(a)(2):9470dc
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 31
-  'on': '2026-12-09'
+  pr: 43
+  'on': '2026-12-10'
 ---
 The validation notice must include the name of the creditor you owe the debt to.

@@ -8,11 +8,13 @@ sources:
   evidence:
   - An end date for a 30-day period when you can dispute the debt
 related: []
+explains:
+- 12cfr1006.34(c)(3)(i):27d63e
 eval_cases: []
-version: 1
+version: 2
 approved:
   by: owner
-  pr: 31
-  'on': '2026-12-09'
+  pr: 43
+  'on': '2026-12-10'
 ---
 The validation notice must include an end date for a 30-day period when you can dispute the debt.
