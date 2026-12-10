@@ -1,1 +1,2 @@
 {"id":"r0001","hash":"a1a2834e8da2ede283f4033c38a26b213e6c0e5146aa18aa36829a80a642fd50","rules":4,"supersedes":null,"pr":22,"on":"2026-12-05","rollback_to":null}
+{"id":"r0002","hash":"6b093c76ce2fb536725a9713dde9f5df5f3c56ec8f2b973ae0fa0f93c2bbe838","rules":42,"supersedes":"r0001","pr":24,"on":"2026-12-09","rollback_to":null}
