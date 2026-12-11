@@ -20,6 +20,9 @@ a run replays without a model call. Scores come from `evals.rights.score`, with 
 | 4 | guidance rules link the law (#42, #43) | r0011 | 6 / 6 / 12 | 11 / 8 / 19 | 8 / 1 | 0.039 |
 | 5 | repeat of run 4 | r0011 | 7 / 6 / 13 | 12 / 7 / 19 | 9 / 3 | 0.15 |
 | 6 | repeat of run 4 | r0011 | 6 / 6 / 12 | 11 / 7 / 18 | 9 / 3 | 0.15 |
+| 7 | replication of runs 4 to 6 | r0011 | 6 / 7 / 13 | 10 / 8 / 18 | 7 / 2 | 0.18 |
+| 8 | replication of runs 4 to 6 | r0011 | 8 / 6 / 14 | 10 / 7 / 17 | 8 / 5 | 0.58 |
+| 9 | replication of runs 4 to 6 | r0011 | 5 / 6 / 11 | 12 / 8 / 20 | 11 / 2 | 0.022 |
 
 Out of 19 tuning and 18 held-out cases. p is the exact paired (sign) test on the cases that
 changed between the arms in that run.
@@ -37,3 +40,26 @@ changed between the arms in that run.
 
 Never passed by the release arm in runs 4 to 6: T05, T06, T08, T13, T14, T16 in tuning,
 plus 10 held-out cases. Flipped between runs: T04, T07, T10, T18, H13, H18.
+
+## Runs 7 to 9: replication (2026-12-11)
+
+The same code, release r0011, model `z-ai/glm-5.2` and 300,000-token budget per arm as runs 4 to 6, run again to see whether the result holds. Nothing changed between the two sets, so every difference between them is run-to-run variation.
+
+- **Majority of three, per case:** before 12/37 (32.4%, 95% CI 19.6% to 48.5%), after 19/37 (51.4%, 35.9% to 66.6%).
+  - Fixed T01, T03, T09, T10, T11, T12, T18, H04 and H09. Broke H02 and T04. Sign test p = 0.065.
+  - Tuning: 5/19 to 11/19. Held-out: 7/18 to 8/18.
+- **Case-runs:** before 38 of 111 (34.2%, 26.1% to 43.5%), after 55 of 111 (49.5%, 40.4% to 58.7%). 26 fixed, 9 broken, p = 0.0060.
+- **Against runs 4 to 6:**
+  - The release arm's majority moved on one case: T04 failed in two of three runs, where it passed two of three before.
+  - The raw arm's moved on four: it now passes T04 and H18 and fails T03 and T18.
+  - All five cases had flipped between runs before, or sit on a 2-of-3 edge.
+  - That's why the per-case p rose from 0.021 to 0.065, while the case-run result barely moved.
+- **Tokens:** raw 81,629, 81,694 and 82,481; release 57,415, 55,027 and 57,218. The release arm again uses about 30% fewer.
+
+## All six runs on r0011 (runs 4 to 9)
+
+- **Case-runs:** before 75 of 222 (33.8%, 95% CI 27.9% to 40.2%), after 111 of 222 (50.0%, 43.5% to 56.5%). 52 fixed, 16 broken, p = 0.000014. This treats each case-run as a trial, so it's optimistic.
+- **Per case** (one vote per case, the stricter test): the release arm passes 12 cases more often than the raw arm and 3 less often, p = 0.035. The 3 are H02 (raw 6 of 6, release 0 of 6), T13 and T14 (raw 2 of 6, release 0 of 6).
+- **Never passed by the release arm in six runs:** T05, T06, T08, T13, T14, T16 in tuning, and H01, H02, H03, H06, H07, H08, H10, H11, H16, H17 held-out.
+- **Held-out still moves little:** a gain of 1 or 2 cases out of 18 in every set. Most of the gain is on tuning cases, which the release was reviewed with in view.
+
