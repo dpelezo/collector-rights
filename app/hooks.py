@@ -10,6 +10,7 @@ same hooks on every listed recipe, in list order:
   in the list run first, so a recipe that opens the database comes before those that use it.
 - `shut_down(runtime)`: when the app stops, in reverse order.
 - `wrap_model(model)`: wrap the chat model the agent uses (metering).
+- `tools()`: read-only tools the agent may call, with the ids each result lets it cite.
 - `before_chat(chat)`: may refuse a chat by raising `HTTPException`, before the model is called.
 - `around_chat(chat)`: an async context manager around the agent's answer. It is exited even
   when the answer fails, in reverse order, so it's where work that must always happen goes.
@@ -26,7 +27,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, Request
 
-from app.agent import AgentReply, ChatModel
+from app.agent import AgentReply, AgentTool, ChatModel
 
 if TYPE_CHECKING:
     from app.runtime import Runtime
@@ -67,6 +68,9 @@ class Recipe:
 
     def wrap_model(self, model: ChatModel) -> ChatModel:
         return model
+
+    def tools(self) -> list[AgentTool]:
+        return []
 
     async def before_chat(self, chat: ChatContext) -> None:
         del chat

@@ -89,7 +89,8 @@ def get_agent() -> StoreAgent:
         model: ChatModel = TracedModel(ChatClient.from_env())
         for recipe in RUNTIME.recipes:
             model = recipe.wrap_model(model)
-        RUNTIME.agents[key] = StoreAgent(model, store, RUNTIME.checkpointer)
+        tools = [tool for recipe in RUNTIME.recipes for tool in recipe.tools()]
+        RUNTIME.agents[key] = StoreAgent(model, store, RUNTIME.checkpointer, tools)
     return RUNTIME.agents[key]
 
 
