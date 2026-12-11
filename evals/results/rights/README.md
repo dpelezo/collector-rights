@@ -49,11 +49,17 @@ The same code, release r0011, model `z-ai/glm-5.2` and 300,000-token budget per 
   - Fixed T01, T03, T09, T10, T11, T12, T18, H04 and H09. Broke H02 and T04. Sign test p = 0.065.
   - Tuning: 5/19 to 11/19. Held-out: 7/18 to 8/18.
 - **Case-runs:** before 38 of 111 (34.2%, 26.1% to 43.5%), after 55 of 111 (49.5%, 40.4% to 58.7%). 26 fixed, 9 broken, p = 0.0060.
-- **Against runs 4 to 6:**
-  - The release arm's majority moved on one case: T04 failed in two of three runs, where it passed two of three before.
-  - The raw arm's moved on four: it now passes T04 and H18 and fails T03 and T18.
-  - All five cases had flipped between runs before, or sit on a 2-of-3 edge.
-  - That's why the per-case p rose from 0.021 to 0.065, while the case-run result barely moved.
+- **Against runs 4 to 6**, passes out of three:
+
+  | Arm | Case | Runs 4 to 6 | Runs 7 to 9 |
+  |---|---|---|---|
+  | release | T04 | 2 | 1 |
+  | raw | T03 | 2 | 1 |
+  | raw | T18 | 2 | 1 |
+  | raw | H18 | 1 | 3 |
+  | raw | T04 | 0 | 2 |
+
+  Four of the five were already split within runs 4 to 6. The fifth, T04, already flipped there in the release arm. These moves turned T04 from fixed into broken and H18 from fixed into a tie. That's why the per-case p rose from 0.021 to 0.065, while the case-run result barely moved.
 - **Tokens:** raw 81,629, 81,694 and 82,481; release 57,415, 55,027 and 57,218. The release arm again uses about 30% fewer.
 
 ## All six runs on r0011 (runs 4 to 9)
