@@ -33,6 +33,7 @@ class ScriptedModel:
     def __init__(self, *replies: Reply) -> None:
         self._replies = list(replies)
         self.requests: list[list[dict[str, Any]]] = []
+        self.tools: list[list[dict[str, Any]] | None] = []
         self._used = 0
 
     @property
@@ -47,7 +48,8 @@ class ScriptedModel:
         temperature: float = 0.0,
         max_tokens: int = 1024,
     ) -> Reply:
-        del tools, temperature, max_tokens
+        del temperature, max_tokens
+        self.tools.append(tools)
         self.requests.append([dict(m) for m in messages])
         reply = self._replies.pop(0)
         self._used += int(reply.usage.get("prompt_tokens", 0))

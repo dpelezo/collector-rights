@@ -16,6 +16,8 @@ before anyone sees it:
 from __future__ import annotations
 
 import json
+from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
 from typing import Any, Protocol, TypedDict
@@ -87,6 +89,32 @@ class ChatModel(Protocol):
     ) -> Reply: ...
 
 
+@dataclass(frozen=True)
+class ToolResult:
+    """What a recipe's tool returns: the JSON the model reads, and the ids it may cite."""
+
+    content: dict[str, Any]
+    citable: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True)
+class AgentTool:
+    """A tool a recipe gives the agent (ADR 0006, `tools()` hook).
+
+    `schema` is the OpenAI function schema. `run` gets the parsed arguments and must not
+    change anything: recipe tools are read-only, and anything that changes the world goes
+    through approvals. `guidance` is one rule added to the system prompt.
+    """
+
+    schema: dict[str, Any]
+    run: Callable[[dict[str, Any]], Awaitable[ToolResult]]
+    guidance: str = ""
+
+    @property
+    def name(self) -> str:
+        return str(self.schema["function"]["name"])
+
+
 TOOLS: list[dict[str, Any]] = [
     {
         "type": "function",
@@ -146,13 +174,18 @@ class State(TypedDict):
     messages: list[dict[str, Any]]
     tool_calls: list[ToolCall]
     verified: dict[str, dict[str, Any]]
+    # Ids that recipe tools returned in this conversation; replies may cite them.
+    citable: list[str]
     result: AgentReply | None
     steps: int
     # A person's decision on a change (#4): None until decided, or with no checkpointer.
     approval: dict[str, Any] | None
 
 
-def system_prompt(store: Store, email: str | None, today: date) -> str:
+def system_prompt(
+    store: Store, email: str | None, today: date, guidance: Sequence[str] = ()
+) -> str:
+    extra = "".join(f"\n- {rule}" for rule in guidance)
     policies = "\n".join(f"- {p.id} ({p.title}): {p.text}" for p in store.policies)
     who = f"signed in as {email}" if email else "not signed in (no email)"
     return f"""You are the customer support assistant for {store.name}, an outdoor gear store.
@@ -196,7 +229,7 @@ Rules:
   A question about an order's status gets its status, not its options.
 - When you state a policy, use its wording from the list below, not your own summary,
   and cite its id.
-- Reply in a few plain sentences, without headings or bullet lists.
+- Reply in a few plain sentences, without headings or bullet lists.{extra}
 
 Routes: order_status (facts about one order), return_eligibility (can it be returned),
 policy (a policy question, no order), needs_approval (a cancellation or address change a
@@ -212,8 +245,20 @@ class StoreAgent:
     name = "live"
 
     def __init__(
-        self, client: ChatModel, store: Store, checkpointer: BaseCheckpointSaver[Any] | None = None
+        self,
+        client: ChatModel,
+        store: Store,
+        checkpointer: BaseCheckpointSaver[Any] | None = None,
+        tools: Sequence[AgentTool] = (),
     ) -> None:
+        core = {str(t["function"]["name"]) for t in TOOLS}
+        self._extra: dict[str, AgentTool] = {}
+        for tool in tools:
+            if tool.name in core or tool.name in self._extra:
+                raise ValueError(f"two tools are named {tool.name!r}")
+            self._extra[tool.name] = tool
+        self._tools = [*TOOLS[:-1], *(t.schema for t in tools), TOOLS[-1]]  # respond stays last
+        self._guidance = [t.guidance for t in tools if t.guidance]
         self._client = client
         self._store = store
         self._checkpointer = checkpointer
@@ -226,11 +271,15 @@ class StoreAgent:
         tokens_before = self._client.used
         state: State = {
             "messages": [
-                {"role": "system", "content": system_prompt(self._store, email, today)},
+                {
+                    "role": "system",
+                    "content": system_prompt(self._store, email, today, self._guidance),
+                },
                 {"role": "user", "content": message},
             ],
             "tool_calls": [],
             "verified": {},
+            "citable": [],
             "result": None,
             "steps": 0,
             "approval": None,
@@ -255,7 +304,7 @@ class StoreAgent:
         return graph.compile(checkpointer=self._checkpointer)  # pyright: ignore[reportUnknownMemberType]
 
     async def _call_model(self, state: State) -> dict[str, Any]:
-        reply = await self._client.complete(state["messages"], TOOLS, max_tokens=MAX_TOKENS)
+        reply = await self._client.complete(state["messages"], self._tools, max_tokens=MAX_TOKENS)
         message: dict[str, Any] = {"role": "assistant", "content": reply.content}
         if reply.tool_calls:
             message["tool_calls"] = reply.tool_calls
@@ -277,6 +326,7 @@ class StoreAgent:
         messages = list(state["messages"])
         tool_calls = list(state["tool_calls"])
         verified = dict(state["verified"])
+        citable = list(state.get("citable", []))
         result: AgentReply | None = None
         for call in messages[-1]["tool_calls"]:
             name = call["function"]["name"]
@@ -291,8 +341,14 @@ class StoreAgent:
                 if facts is not None:
                     verified[order_id] = facts
                 content = json.dumps(facts if facts else {"found": False, "order_id": order_id})
+            elif name in self._extra:
+                tool_calls.append(ToolCall(name=name, args=args))
+                with tracer.start_as_current_span(f"tool.{name}"):
+                    output = await self._extra[name].run(args)
+                citable += [c for c in sorted(output.citable) if c not in citable]
+                content = json.dumps(output.content)
             elif name == "respond":
-                result, content = self._finish(args, verified, tool_calls)
+                result, content = self._finish(args, verified, tool_calls, citable)
             else:
                 content = json.dumps({"error": f"unknown tool {name}"})
             messages.append(
@@ -302,6 +358,7 @@ class StoreAgent:
             "messages": messages,
             "tool_calls": tool_calls,
             "verified": verified,
+            "citable": citable,
             "result": result,
         }
 
@@ -331,7 +388,11 @@ class StoreAgent:
         return final.get("approval")
 
     def _finish(
-        self, args: dict[str, Any], verified: dict[str, dict[str, Any]], calls: list[ToolCall]
+        self,
+        args: dict[str, Any],
+        verified: dict[str, dict[str, Any]],
+        calls: list[ToolCall],
+        citable: Sequence[str] = (),
     ) -> tuple[AgentReply | None, str]:
         try:
             proposed = Respond.model_validate(args)
@@ -340,7 +401,7 @@ class StoreAgent:
         order_id = proposed.order_id.strip().upper() if proposed.order_id else None
         if order_id not in verified:
             order_id = None
-        allowed = self._store.policy_ids | set(verified)
+        allowed = self._store.policy_ids | set(verified) | set(citable)
         citations = [c for c in dict.fromkeys(proposed.citations) if c in allowed]
         route, reply = proposed.route, proposed.reply
         if route in ORDER_ROUTES and order_id is None:
