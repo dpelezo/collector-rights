@@ -12,8 +12,8 @@ from typing import Any
 import pytest
 
 from app.llm import BudgetExceededError, LLMError, Reply
-from knowledge import extract as x
-from knowledge.passages import passages
+from knowledge.legal import extract as x
+from knowledge.legal.passages import passages
 from tests.fakes import ScriptedModel, text
 
 pytestmark = [pytest.mark.unit, pytest.mark.anyio]

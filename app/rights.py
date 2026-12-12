@@ -1,8 +1,8 @@
 """The rights agent (#129): answers consumers from the reviewed release, and flags gaps.
 
-- **Reads, never writes, knowledge.** Rules come from the current release in Postgres
-  (`knowledge_current`, `knowledge_rules`, loaded by the knowledge factory), or are passed
-  in by the eval. This module never imports `knowledge/` (ADR 0001).
+- **Reads, never writes, knowledge.** Rules come from the current release, loaded and
+  hash-checked by the `knowledge` recipe's reader (`app.knowledge.FileSource`, or an MCP
+  server with `KNOWLEDGE_MCP_URL`). This module never imports `knowledge/` (ADR 0001).
 - **Answers only from what it retrieved.** BM25 picks the most relevant rules for the
   message; the model answers from those alone, names the ones it used, and cites them.
   The answer lists each used rule's citation and source URL, which code fills in from the
@@ -28,12 +28,15 @@ import sys
 import tomllib
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, LiteralString, Protocol
+from typing import TYPE_CHECKING, Any, LiteralString, Protocol
 
 from pydantic import BaseModel, Field, ValidationError
 
 from app.llm import ChatClient, Reply
 from app.retrieve import BM25, Doc
+
+if TYPE_CHECKING:
+    from app.knowledge import Release, ReleaseSource
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "sources" / "sources.toml"
@@ -81,9 +84,8 @@ def rules_from_blocks(blocks: list[dict[str, Any]]) -> list[Rule]:
 
 
 def rule_from_block(block: dict[str, Any]) -> Rule:
-    """A released block, in the recipe's format (the `block` jsonb in knowledge_rules), as
-    a Rule. The legal citation is `cite`; `fields.explains` names the rules a guidance
-    block explains."""
+    """A released block, in the recipe's format, as a Rule. The legal citation is `cite`;
+    `fields.explains` names the rules a guidance block explains."""
     passages = [s["source"] for s in block["sources"]]
     return Rule(
         id=block["id"],
@@ -93,20 +95,52 @@ def rule_from_block(block: dict[str, Any]) -> Rule:
     )
 
 
+def legacy_slug(rule_id: str) -> str:
+    """The file name a rule had before the recipe format: 12cfr1006.14-b-2-i-a--78b0f7."""
+    cite, _, digest = rule_id.lower().rpartition(":")
+    cite = re.sub(r"[^a-z0-9.]+", "-", cite).strip("-")
+    return f"{cite}--{digest}"
+
+
+def corpus_order(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Blocks in the order the agent has always indexed them: by topic folder, then by the
+    file name they had before the recipe format. BM25 breaks ties by corpus order, so a
+    different order would move answers, and every eval run so far used this one."""
+    return sorted(rows, key=lambda r: (str(r["topics"][0]), legacy_slug(str(r["id"])) + ".md"))
+
+
+def rules_from_release(release: Release) -> list[Rule]:
+    """A checked release's facts as Rules, in corpus order.
+
+    The recipe gives a fact with no `cite` its id as `cite`; here that means a guidance
+    rule, with no legal citation of its own.
+    """
+    rows = [
+        {
+            "id": f.id,
+            "statement": f.statement,
+            "topics": list(f.topics),
+            "sources": [{"source": s} for s in f.sources],
+            "fields": f.fields,
+            **({"cite": f.cite} if f.cite != f.id else {}),
+        }
+        for f in release.facts
+    ]
+    return rules_from_blocks(corpus_order(rows))
+
+
+async def load_release(source: ReleaseSource | None = None) -> tuple[str, list[Rule]]:
+    """The current release's id and rules, read-only and hash-checked."""
+    from app.knowledge import source_from_env  # noqa: PLC0415 - the recipe's reader
+
+    release = await (source or source_from_env()).load()
+    if release is None or not release.facts:
+        raise LookupError("no current knowledge release: approve a topic first")
+    return release.id, rules_from_release(release)
+
+
 class Connection(Protocol):
     async def execute(self, query: LiteralString, params: Any = None) -> Any: ...
-
-
-async def load_release(conn: Connection) -> tuple[str, list[Rule]]:
-    """The current release's id and rules, read-only."""
-    cur = await conn.execute(
-        "SELECT r.release_id, r.block FROM knowledge_rules r"
-        " JOIN knowledge_current c ON c.release_id = r.release_id ORDER BY r.rule_id"
-    )
-    rows = await cur.fetchall()
-    if not rows:
-        raise LookupError("no current knowledge release: run `python -m knowledge.publish load`")
-    return rows[0][0], rules_from_blocks([row[1] for row in rows])
 
 
 # ---- gaps ------------------------------------------------------------------------------
@@ -365,12 +399,12 @@ async def _main(message: str) -> int:
 
     url = database_url()
     if not url:
-        print("set DATABASE_URL: the agent reads the current release from Postgres")
+        print("set DATABASE_URL: the agent records gaps in Postgres")
         return 1
     import psycopg  # noqa: PLC0415
 
+    release, rules = await load_release()
     async with await psycopg.AsyncConnection.connect(url, autocommit=True) as conn:
-        release, rules = await load_release(conn)
         agent = RightsAgent(ChatClient.from_env(), rules, PostgresGaps(conn), release)
         answer = await agent.answer(message)
     print(json.dumps({"release": release, **answer.model_dump()}, indent=2))

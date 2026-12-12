@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 import httpx
 import pytest
 
-from knowledge import sources
+from knowledge.legal import sources
 
 pytestmark = pytest.mark.unit
 

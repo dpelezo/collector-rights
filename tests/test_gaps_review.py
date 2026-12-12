@@ -1,4 +1,4 @@
-"""Gaps the agent flagged, read back for review (knowledge.gaps). Needs DATABASE_URL."""
+"""Gaps the agent flagged, read back for review (knowledge.legal.gaps). Needs DATABASE_URL."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import psycopg
 import pytest
 
 from app.rights import PostgresGaps
-from knowledge import gaps as kg
+from knowledge.legal import gaps as kg
 
 pytestmark = [
     pytest.mark.integration,

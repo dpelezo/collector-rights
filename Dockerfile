@@ -15,6 +15,12 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY app ./app
 # The fictional store the agent answers about (app/store.py reads it at startup).
 COPY data ./data
+# >>> recipe: knowledge
+# The reviewed knowledge release the agent searches (app/knowledge.py), without the
+# fetched pages and cached replies a local build may have.
+COPY knowledge ./knowledge
+RUN rm -rf knowledge/.cache
+# <<< recipe: knowledge
 
 # Hosts set PORT; 8000 locally.
 EXPOSE 8000

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -42,10 +43,14 @@ def test_raw_chunks_cover_every_source_without_citations() -> None:
     assert max(len(c.text) for c in chunks) < 3 * rr.CHUNK  # one long sentence can overrun
 
 
-def test_the_release_arm_reads_the_published_release() -> None:
-    release, rules = rr.release_rules()
+async def test_the_release_arm_reads_the_published_release() -> None:
+    from knowledge.blocks import read_blocks  # noqa: PLC0415
+
+    release, rules = await rr.release_rules()
     assert release.startswith("r")
-    assert len(rules) == len(rr.read_blocks(rr.PUBLISHED))
+    assert len(rules) == len(
+        read_blocks(Path(__file__).resolve().parents[1] / "knowledge" / "published")
+    )
     assert all(r.text for r in rules)
 
 

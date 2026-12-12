@@ -9,7 +9,7 @@ import pytest
 
 from evals import recall as r
 from evals.extraction import Entry
-from knowledge.extract import Extracted, Kind, item_id
+from knowledge.legal.extract import Extracted, Kind, item_id
 
 pytestmark = [pytest.mark.unit, pytest.mark.anyio]
 

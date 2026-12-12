@@ -26,6 +26,11 @@ from app import guards  # noqa: E402
 
 RECIPES.append(guards.RECIPE)
 # <<< recipe: guards
+# >>> recipe: knowledge
+from app import knowledge  # noqa: E402
+
+RECIPES.append(knowledge.RECIPE)
+# <<< recipe: knowledge
 # >>> recipe: demo
 from app import demo  # noqa: E402
 

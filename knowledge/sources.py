@@ -1,269 +1,302 @@
-"""Fetch the source documents and freeze them as snapshots (#125).
+"""The sources knowledge is extracted from: listed, fetched, frozen by hash (ADR 0009).
 
-    uv run python -m knowledge.sources fetch   # network: run by .github/workflows/fetch-sources.yml
-    uv run python -m knowledge.sources check   # offline: snapshots match the manifest
+`knowledge/sources.toml` lists each source, either a page to fetch or a file in this repo:
 
-Each source is kept twice: `sources/raw/<id>.<kind>` as fetched (its hash is the evidence of
-what was read) and `sources/text/<id>.txt`, plain text derived from it by code. Evidence spans
-are checked against the text, and `check` proves the text is still exactly what the raw gives.
+    [[source]]
+    id = "returns"
+    url = "https://help.example.com/returns"
 
-A fetch counts only if it returned 200, stayed on the same site after redirects, isn't a
-bot-challenge page and is long enough to be the document; anything else is recorded as failed.
+    [[source]]
+    id = "warranty"
+    path = "sources/warranty.md"      # relative to knowledge/
+
+`fetch` downloads every URL and keeps its text in `knowledge/.cache/sources/`, which git
+ignores: pages stay where their owners publish them. `knowledge/sources.lock.json` is
+committed instead, with each source's URL, where it redirected to, when it was fetched,
+and a hash of its text. Extraction and its checks read a source only when its text still
+matches that hash, so evidence is always checked against the text it was taken from.
+
+A fetch fails, rather than saving the page, when it returns an error, redirects to
+another site, or looks like a bot challenge or an empty page.
+
+    uv run python -m knowledge.sources fetch [--id ID ...]
+    uv run python -m knowledge.sources fetch --keep-lock   # CI: texts only; changed ones fail
+    uv run python -m knowledge.sources check
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import re
 import sys
 import tomllib
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
-from xml.etree import ElementTree
 
 import httpx
 
-ROOT = Path(__file__).resolve().parents[1]
-SOURCES_DIR = ROOT / "sources"
-LIST = SOURCES_DIR / "sources.toml"
-MANIFEST = SOURCES_DIR / "manifest.json"
-USER_AGENT = "collector-rights source fetcher (+https://github.com/dpelezo/collector-rights)"
-# Phrases of a bot-challenge or block page, not of a document.
-CHALLENGE = (
-    "captcha",
-    "are you a robot",
-    "access denied",
-    "request blocked",
-    "verify you are human",
-)
-
+ROOT = Path(__file__).parent
+LIST = ROOT / "sources.toml"
+LOCK = ROOT / "sources.lock.json"
+CACHE = ROOT / ".cache" / "sources"
+USER_AGENT = "agent-launchpad knowledge fetcher"
 OK = 200
-# A challenge page is short; a long document that mentions "captcha" is still a document.
-CHALLENGE_MAX_CHARS = 5000
+SHORTEST_PAGE = 200  # characters of text; less is an empty or failed page
+CHALLENGE = ("just a moment", "verify you are human", "enable javascript", "access denied")
+PASSAGE_CHARS = 2400  # a passage is about this long, split at paragraph breaks
+
+
+class SourceError(Exception):
+    """A source that can't be used: unlisted, not fetched, or changed since it was locked."""
 
 
 @dataclass(frozen=True)
 class Source:
     id: str
-    title: str
-    publisher: str
-    url: str
-    kind: str  # "html" or "xml"
-    min_chars: int
+    url: str | None = None
+    path: str | None = None
+
+
+@dataclass(frozen=True)
+class Passage:
+    id: str  # "<source>#<n>", numbered from 1
+    source: str
+    text: str
 
 
 def load(path: Path = LIST) -> list[Source]:
-    data = tomllib.loads(path.read_text(encoding="utf-8"))
-    sources = [Source(**entry) for entry in data["source"]]
-    if len({s.id for s in sources}) != len(sources):
-        raise ValueError("source ids must be unique")
+    if not path.is_file():
+        return []
+    rows: list[dict[str, Any]] = tomllib.loads(path.read_text(encoding="utf-8")).get("source", [])
+    sources = [Source(str(r["id"]), r.get("url"), r.get("path")) for r in rows]
+    ids = [s.id for s in sources]
+    if len(ids) != len(set(ids)):
+        raise SourceError("source ids must be unique")
+    for source in sources:
+        if (source.url is None) == (source.path is None):
+            raise SourceError(f"source {source.id}: give exactly one of url and path")
     return sources
 
 
-def site(url: str) -> str:
-    """The registrable part of a host, so www.ftc.gov and consumer.ftc.gov are one site."""
-    host = (urlsplit(url).hostname or "").lower()
-    return ".".join(host.split(".")[-2:])
-
-
-def _tidy(text: str) -> str:
-    lines = [re.sub("[ \t\u00a0]+", " ", line).strip() for line in text.splitlines()]
-    out: list[str] = []
-    for line in lines:
-        if line or (out and out[-1]):
-            out.append(line)
-    return "\n".join(out).strip() + "\n"
+# ---- text -----------------------------------------------------------------------------
 
 
 class _Html(HTMLParser):
-    SKIP = frozenset({"script", "style", "noscript", "nav", "header", "footer", "svg", "form"})
+    """Visible text, one block per line; scripts, styles and navigation dropped."""
+
+    SKIP = frozenset(("script", "style", "noscript", "nav", "header", "footer", "svg"))
     BLOCK = frozenset(
-        {"p", "div", "br", "li", "tr", "section", "article", "table", "ul", "ol", "dd", "dt"}
-        | {"h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "main", "aside"}
+        ("p", "div", "li", "br", "tr", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6")
     )
 
-    def __init__(self, only_main: bool) -> None:
+    def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.only_main = only_main
-        self.skip = 0
-        self.main = 0
         self.parts: list[str] = []
-
-    def _keep(self) -> bool:
-        return self.skip == 0 and (self.main > 0 or not self.only_main)
+        self.skipping = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         del attrs
         if tag in self.SKIP:
-            self.skip += 1
-        if tag == "main":
-            self.main += 1
-        if tag in self.BLOCK and self._keep():
-            self.parts.append("\n- " if tag == "li" else "\n")
+            self.skipping += 1
+        elif tag in self.BLOCK:
+            self.parts.append("\n\n" if tag.startswith("h") or tag == "p" else "\n")
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in self.BLOCK and self._keep():
+        if tag in self.SKIP and self.skipping:
+            self.skipping -= 1
+        elif tag in self.BLOCK:
             self.parts.append("\n")
-        if tag in self.SKIP and self.skip:
-            self.skip -= 1
-        if tag == "main" and self.main:
-            self.main -= 1
 
     def handle_data(self, data: str) -> None:
-        if self._keep():
+        if not self.skipping:
             self.parts.append(data)
 
 
+def tidy(text: str) -> str:
+    lines = [re.sub(r"[ \t\u00a0]+", " ", line).strip() for line in text.splitlines()]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip() + "\n"
+
+
 def html_text(raw: bytes) -> str:
-    page = raw.decode("utf-8", errors="replace")
-    parser = _Html(only_main=re.search(r"<main[\s>]", page, re.IGNORECASE) is not None)
-    parser.feed(page)
-    parser.close()
-    return _tidy("".join(parser.parts))
+    parser = _Html()
+    parser.feed(raw.decode("utf-8", errors="replace"))
+    return tidy("".join(parser.parts))
 
 
-# CFR XML elements that start a new line; anything else (E, I, SU...) is inline.
-_XML_BLOCK = frozenset(
-    {"PART", "SUBPART", "SECTION", "SECTNO", "SUBJECT", "P", "FP", "HD", "AUTH", "SOURCE"}
-    | {"APPENDIX", "EAR", "RESERVED", "NOTE", "EXTRACT", "CITA", "GPOTABLE", "ROW"}
-)
-
-
-def xml_text(raw: bytes) -> str:
-    # Entity tricks (billion laughs, external entities) need a DOCTYPE; CFR XML has none.
-    if re.search(rb"<!(DOCTYPE|ENTITY)", raw, re.IGNORECASE):
-        raise ElementTree.ParseError("DOCTYPE and ENTITY declarations aren't accepted")
-    parts: list[str] = []
-
-    def walk(element: ElementTree.Element) -> None:
-        block = element.tag in _XML_BLOCK
-        if block:
-            parts.append("\n")
-        if element.text:
-            parts.append(element.text)
-        for child in element:
-            walk(child)
-            if child.tail:
-                parts.append(child.tail)
-        if block:
-            parts.append("\n")
-
-    walk(ElementTree.fromstring(raw))  # noqa: S314  # no DOCTYPE, checked above
-    return _tidy("".join(parts))
-
-
-def to_text(kind: str, raw: bytes) -> str:
-    return xml_text(raw) if kind == "xml" else html_text(raw)
-
-
-def problems(source: Source, status: int, final_url: str, text: str) -> list[str]:
+def page_problems(url: str, status: int, final_url: str, text: str) -> list[str]:
     found: list[str] = []
     if status != OK:
         found.append(f"status {status}")
-    if site(final_url) != site(source.url):
-        found.append(f"redirected off site to {final_url}")
-    if len(text) < source.min_chars:
-        found.append(f"only {len(text)} characters, expected at least {source.min_chars}")
-    lowered = text.lower()
-    if len(text) < CHALLENGE_MAX_CHARS and any(phrase in lowered for phrase in CHALLENGE):
-        found.append("looks like a bot-challenge or block page")
+    if urlsplit(final_url).hostname != urlsplit(url).hostname:
+        found.append(f"redirected to another site: {final_url}")
+    if len(text.strip()) < SHORTEST_PAGE:
+        found.append(f"only {len(text.strip())} characters of text")
+    head = text[:2000].lower()
+    found += [f"looks like a bot challenge ({c!r})" for c in CHALLENGE if c in head]
     return found
 
 
-def sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+def sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def snapshot(source: Source, raw: bytes, status: int, final_url: str, now: str) -> dict[str, Any]:
-    """Write one source's snapshot files, and return its manifest entry."""
-    try:
-        text = to_text(source.kind, raw)
-    except ElementTree.ParseError as error:
-        text = ""
-        found = [f"unreadable {source.kind}: {error}"]
-    else:
-        found = problems(source, status, final_url, text)
-    entry: dict[str, Any] = {
-        "id": source.id,
-        "title": source.title,
-        "publisher": source.publisher,
-        "url": source.url,
-        "kind": source.kind,
-        "final_url": final_url,
-        "status": status,
-        "fetched_at": now,
-        "ok": not found,
-        "problems": found,
-    }
-    if not found:
-        (SOURCES_DIR / "raw").mkdir(parents=True, exist_ok=True)
-        (SOURCES_DIR / "text").mkdir(parents=True, exist_ok=True)
-        (SOURCES_DIR / "raw" / f"{source.id}.{source.kind}").write_bytes(raw)
-        (SOURCES_DIR / "text" / f"{source.id}.txt").write_text(text, encoding="utf-8")
-        entry |= {
-            "raw_sha256": sha256(raw),
-            "text_sha256": sha256(text.encode()),
-            "chars": len(text),
-        }
-    return entry
+# ---- fetch and lock -------------------------------------------------------------------
 
 
-def fetch(sources: list[Source], client: httpx.Client) -> list[dict[str, Any]]:
-    now = datetime.now(UTC).replace(microsecond=0).isoformat()
-    entries: list[dict[str, Any]] = []
+def load_lock(path: Path = LOCK) -> dict[str, dict[str, Any]]:
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def save_lock(lock: dict[str, dict[str, Any]], path: Path = LOCK) -> None:
+    path.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def fetch(
+    sources: list[Source], client: httpx.Client, root: Path = ROOT, now: str | None = None
+) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Fetch every URL source and hash every file source. Returns (lock, failures)."""
+    now = now or dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat()
+    lock = load_lock(root / "sources.lock.json")
+    failures: list[str] = []
+    cache = root / ".cache" / "sources"
     for source in sources:
+        if source.path is not None:
+            file = root / source.path
+            if not file.is_file():
+                failures.append(f"{source.id}: no file {source.path}")
+                continue
+            text = file.read_text(encoding="utf-8")
+            lock[source.id] = {"path": source.path, "sha256": sha256(text)}
+            continue
+        url = str(source.url)
         try:
-            reply = client.get(source.url)
+            response = client.get(url, follow_redirects=True)
         except httpx.HTTPError as error:
-            entries.append(
-                {"id": source.id, "url": source.url, "ok": False, "problems": [str(error)]}
-            )
+            failures.append(f"{source.id}: {type(error).__name__}: {error}")
             continue
-        entries.append(snapshot(source, reply.content, reply.status_code, str(reply.url), now))
-    return entries
+        raw_type = response.headers.get("content-type", "")
+        text = html_text(response.content) if "html" in raw_type else tidy(response.text)
+        if found := page_problems(url, response.status_code, str(response.url), text):
+            failures.append(f"{source.id}: " + "; ".join(found))
+            continue
+        cache.mkdir(parents=True, exist_ok=True)
+        (cache / f"{source.id}.txt").write_text(text, encoding="utf-8")
+        lock[source.id] = {
+            "url": url,
+            "final_url": str(response.url),
+            "fetched": now,
+            "sha256": sha256(text),
+        }
+    return lock, failures
 
 
-def check(manifest: Path = MANIFEST) -> list[str]:
-    """Every committed snapshot still matches its hash, and its text is what the raw gives."""
-    found: list[str] = []
-    for entry in json.loads(manifest.read_text(encoding="utf-8"))["sources"]:
-        if not entry["ok"]:
-            found.append(f"{entry['id']}: not fetched ({'; '.join(entry['problems'])})")
+def text_of(source_id: str, root: Path = ROOT) -> str:
+    """A source's text, only if it still matches the hash it was locked with."""
+    entry = load_lock(root / "sources.lock.json").get(source_id)
+    if entry is None:
+        raise SourceError(f"source {source_id}: not in sources.lock.json; run fetch")
+    file = (
+        root / entry["path"]
+        if "path" in entry
+        else root / ".cache" / "sources" / f"{source_id}.txt"
+    )
+    if not file.is_file():
+        raise SourceError(f"source {source_id}: no text at {file.relative_to(root)}; run fetch")
+    text = file.read_text(encoding="utf-8")
+    if sha256(text) != entry["sha256"]:
+        raise SourceError(f"source {source_id}: changed since it was locked; fetch and review")
+    return text
+
+
+def split(source_id: str, text: str, size: int = PASSAGE_CHARS) -> list[Passage]:
+    """Passages of about `size` characters, cut only at blank lines."""
+    chunks: list[str] = []
+    current = ""
+    for block in (b.strip() for b in text.split("\n\n")):
+        if not block:
             continue
-        kind = entry["kind"]
-        raw = (SOURCES_DIR / "raw" / f"{entry['id']}.{kind}").read_bytes()
-        text = (SOURCES_DIR / "text" / f"{entry['id']}.txt").read_text(encoding="utf-8")
-        if sha256(raw) != entry["raw_sha256"]:
-            found.append(f"{entry['id']}: raw snapshot changed since it was fetched")
-        if text != to_text(kind, raw):
-            found.append(f"{entry['id']}: text isn't what the raw snapshot gives")
-        if sha256(text.encode()) != entry["text_sha256"]:
-            found.append(f"{entry['id']}: text changed since it was fetched")
+        if current and len(current) + len(block) + 2 > size:
+            chunks.append(current)
+            current = block
+        else:
+            current = f"{current}\n\n{block}" if current else block
+    if current:
+        chunks.append(current)
+    return [Passage(f"{source_id}#{n}", source_id, c) for n, c in enumerate(chunks, 1)]
+
+
+def passages(root: Path = ROOT) -> dict[str, Passage]:
+    """Every passage of every listed source, by id."""
+    found: dict[str, Passage] = {}
+    for source in load(root / "sources.toml"):
+        for passage in split(source.id, text_of(source.id, root)):
+            found[passage.id] = passage
     return found
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Fetch or check the source snapshots.")
-    parser.add_argument("command", choices=["fetch", "check"])
+def problems(root: Path = ROOT) -> list[str]:
+    """Each listed source is locked, and its text (where present) matches its hash."""
+    found: list[str] = []
+    lock = load_lock(root / "sources.lock.json")
+    listed = load(root / "sources.toml")
+    for source in listed:
+        if source.id not in lock:
+            found.append(f"{source.id}: listed but never fetched")
+            continue
+        try:
+            text_of(source.id, root)
+        except SourceError as error:
+            if "no text" not in str(error):  # a fresh clone has no cache; that's fine
+                found.append(str(error))
+    found += [
+        f"{i}: locked but no longer listed" for i in sorted(set(lock) - {s.id for s in listed})
+    ]
+    return found
+
+
+def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
+    parser = argparse.ArgumentParser(prog="python -m knowledge.sources")
+    sub = parser.add_subparsers(dest="command", required=True)
+    get = sub.add_parser("fetch", help="fetch URL sources and lock every source's hash")
+    get.add_argument("--id", action="append", help="only these source ids")
+    get.add_argument(
+        "--keep-lock",
+        action="store_true",
+        help="fetch the texts but keep sources.lock.json; fail if a text no longer matches it",
+    )
+    sub.add_parser("check", help="every source locked, cached text unchanged")
     args = parser.parse_args(argv)
-    if args.command == "check":
-        found = check()
-        print("\n".join(found) or "sources: every snapshot matches its manifest")
-        return 1 if found else 0
-    headers = {"User-Agent": USER_AGENT}
-    with httpx.Client(follow_redirects=True, timeout=60, headers=headers) as client:
-        entries = fetch(load(), client)
-    MANIFEST.write_text(json.dumps({"sources": entries}, indent=2) + "\n", encoding="utf-8")
-    for entry in entries:
-        detail = f"{entry.get('chars', 0)} chars" if entry["ok"] else "; ".join(entry["problems"])
-        print(f"{'ok  ' if entry['ok'] else 'FAIL'}  {entry['id']:<12} {detail}")
-    return 0 if all(entry["ok"] for entry in entries) else 1
+
+    if args.command == "fetch":
+        sources = load(root / "sources.toml")
+        if args.id:
+            sources = [s for s in sources if s.id in set(args.id)]
+        locked = load_lock(root / "sources.lock.json")
+        with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=30) as client:
+            lock, failures = fetch(sources, client, root)
+        if args.keep_lock:
+            failures += [
+                f"{s.id}: changed since it was locked; fetch, extract and review again"
+                for s in sources
+                if s.id in lock and lock[s.id]["sha256"] != locked.get(s.id, {}).get("sha256")
+            ]
+        else:
+            save_lock(lock, root / "sources.lock.json")
+        for line in failures:
+            print(line)
+        print(f"{len(sources) - len(failures)} of {len(sources)} sources locked.")
+        return 1 if failures else 0
+    found = problems(root)
+    for line in found:
+        print(line)
+    print(f"{len(load(root / 'sources.toml'))} sources, {len(found)} problems.")
+    return 1 if found else 0
 
 
 if __name__ == "__main__":

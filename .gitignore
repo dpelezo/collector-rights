@@ -23,6 +23,12 @@ coverage.xml
 .eval-runs/
 .eval-runs-summary.txt
 
+# >>> recipe: knowledge
+# Fetched source pages and cached extraction replies (knowledge/sources.lock.json keeps
+# each source's hash; pages stay where their owners publish them)
+knowledge/.cache/
+
+# <<< recipe: knowledge
 # Editors and OS
 .DS_Store
 .idea/

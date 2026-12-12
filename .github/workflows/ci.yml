@@ -35,12 +35,21 @@ jobs:
         run: uv run pyright
       - name: Unit tests (coverage floor 80%)
         run: uv run pytest -m unit --cov-fail-under=80
-      - name: Extracted knowledge still matches the sources
-        run: uv run python -m knowledge.extract check
-      - name: The resolved draft release matches a fresh build
-        run: uv run python -m knowledge.resolve check
-      - name: Knowledge blocks are current, grounded and released consistently
+# >>> recipe: knowledge
+      - name: Knowledge (ids unique, blocks approved, releases match their hash)
         run: uv run python -m knowledge.blocks check
+      # This project's drafts come from its legal pipeline (knowledge/legal/), not the
+      # recipe's resolve, so the legal checks below compare drafts instead.
+      - name: Knowledge sources locked
+        run: uv run python -m knowledge.sources check
+# <<< recipe: knowledge
+
+      - name: Extracted knowledge still matches the sources
+        run: uv run python -m knowledge.legal.extract check
+      - name: The resolved draft release matches a fresh build
+        run: uv run python -m knowledge.legal.resolve check
+      - name: Legal checks on the blocks (drafts current, quotes grounded, citations, links)
+        run: uv run python -m knowledge.legal.blocks check
 
 # >>> recipe: postgres
   integration:

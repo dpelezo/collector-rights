@@ -1,0 +1,97 @@
+name: knowledge gate
+
+# On demand only: never on push or pull requests, so pushing code never spends model
+# credit. Start it from Actions > knowledge gate > Run workflow.
+#
+# The same agent answers the same eval cases twice: once searching chunks of your locked
+# sources (raw), once searching the reviewed release in knowledge/ (release). The report
+# compares them case by case, with 95% intervals (evals/knowledge_gate.py, ADR 0009).
+# Paid: 2 arms x cases x runs agent calls, capped by token_budget.
+#
+# Needs (Settings > Secrets and variables > Actions): the OPENROUTER_API_KEY secret (or
+# LLM_API_KEY with the LLM_BASE_URL variable) and the LLM_MODEL variable. Optional: the
+# LLM_EXTRA_BODY variable to pin one host, so a score never moves because another answered;
+# the KNOWLEDGE_GATE_EVALUATE variable (module:function) when your agent isn't the store agent,
+# and KNOWLEDGE_GATE_RAW (module:function) when your raw arm isn't chunks of knowledge/sources.
+
+on:
+  workflow_dispatch:
+    inputs:
+      split:
+        description: Which cases
+        type: choice
+        options: [tuning, heldout, regression, all]
+        default: tuning
+      runs:
+        description: "Runs per case: 1 to screen, 3 to trust"
+        default: "3"
+      token_budget:
+        description: Most tokens the run may spend, both arms together
+        default: "200000"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: knowledge-gate
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SPLIT: ${{ inputs.split }}
+      RUNS: ${{ inputs.runs }}
+      LLM_TOKEN_BUDGET: ${{ inputs.token_budget }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install
+        run: uv sync --locked --no-dev
+      - name: Check inputs
+        run: |
+          case "$RUNS" in
+            [1-9]) ;;
+            *) echo "runs must be a whole number from 1 to 9"; exit 1 ;;
+          esac
+      - name: Fetch the sources the raw arm reads (fails if one changed since it was locked)
+        run: uv run python -m knowledge.sources fetch --keep-lock
+      - name: Gate (paid)
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_EXTRA_BODY: ${{ vars.LLM_EXTRA_BODY }}
+          KNOWLEDGE_GATE_EVALUATE: ${{ vars.KNOWLEDGE_GATE_EVALUATE }}
+          KNOWLEDGE_GATE_RAW: ${{ vars.KNOWLEDGE_GATE_RAW }}
+          LLM_RECORDING: record
+          LLM_RECORDING_PATH: .eval-runs/knowledge-gate.jsonl
+        run: |
+          test -n "$LLM_API_KEY$OPENROUTER_API_KEY" || { echo "The OPENROUTER_API_KEY secret is missing."; exit 1; }
+          test -n "$LLM_MODEL" || { echo "The LLM_MODEL variable is missing."; exit 1; }
+          mkdir -p .eval-runs
+          set -o pipefail
+          uv run python -m evals.knowledge_gate --split "$SPLIT" --runs "$RUNS" --out .eval-runs \
+            | tee .eval-runs/summary.txt
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f .eval-runs/summary.txt ]; then
+            { echo '```'; cat .eval-runs/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Keep the results and recordings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: knowledge-gate-${{ inputs.split }}
+          path: .eval-runs/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

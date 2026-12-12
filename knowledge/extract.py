@@ -1,21 +1,26 @@
-"""Extraction with evidence checked in code (#126).
+"""Extraction with evidence checked in code (ADR 0009).
 
-One model call per (topic, passage) returns typed items: a rule, who it applies to, an
-exception, an example, or what the consumer can do. Each item carries its citation and
-at least one evidence quote, the exact words from the passage.
+`knowledge/topics.toml` names what the agent needs to know and where to look:
 
-Code, not the model, decides what is kept:
-- every quote must appear in the passage (ignoring case, curly quotes and spacing);
-- a law passage's items must cite that section (rule text or its commentary);
-- a guidance page's items carry no citation, since the page is the source.
+    [[topic]]
+    id = "returns"
+    title = "Returning an order: who can, how long it takes, what it costs"
+    sources = ["returns", "warranty"]
 
-Items that fail are dropped and listed in the run report with the reason. Replies are
-cached by model, prompt and text, a reply cut off at the token limit is retried once with
-twice the limit, and the client's token budget (LLM_TOKEN_BUDGET) stops a run that would
-overspend: the passages it didn't reach are reported as not run.
+One model call per (topic, passage) returns facts. Each is one statement, an optional
+`cite` (the heading or section it comes from), and at least one evidence quote: the
+passage's exact words. Code, not the model, decides what is kept: every quote must be in
+the passage, ignoring case, curly quotes and spacing, and at least MIN_QUOTE characters
+long. A quote may join parts of a list in order (a lead-in ending in ":" or ";" and one of
+its items), never words from inside a sentence. Failures are dropped and listed, with the
+reason, in the run report.
 
-    uv run python -m knowledge.extract run [--topic ID ...] [--out DIR]
-    uv run python -m knowledge.extract check [--out DIR]   # re-check saved items, free
+Replies are cached by model, prompt and text. A reply cut off at the token limit is
+retried once with twice the limit. The client's token budget (LLM_TOKEN_BUDGET) stops a run
+that would overspend: the passages it didn't reach are reported as not run.
+
+    uv run python -m knowledge.extract run [--topic ID ...]    # paid: calls LLM_MODEL
+    uv run python -m knowledge.extract check                   # re-check saved items, free
 """
 
 from __future__ import annotations
@@ -27,52 +32,34 @@ import json
 import re
 import sys
 import tomllib
+import unicodedata
 from dataclasses import dataclass, field
-from enum import StrEnum
 from pathlib import Path
 from typing import Any, Protocol
 
 from pydantic import BaseModel, Field, ValidationError
 
 from app.llm import BudgetExceededError, ChatClient, LLMError, Reply
-from evals.rights import norm_citation, norm_text, section_of
-from knowledge.passages import ROOT, Passage, passages
+from knowledge.sources import Passage, SourceError, passages
 
-PROMPT_VERSION = "extract-1"  # the prompt, not the checks: replay still matches
-TOPICS = Path(__file__).parent / "topics.toml"
-OUT = Path(__file__).parent / "extracted"
-CACHE = ROOT / ".cache" / "extract"
-MAX_TOKENS = 6000
+ROOT = Path(__file__).parent
+PROMPT_VERSION = "extract-1"
+MAX_TOKENS = 4000
 MIN_QUOTE = 20  # characters, after normalising: shorter quotes prove nothing
-# A quote may join verbatim parts of a list in order, as when a model joins a list's
-# lead-in ("must not falsely represent or imply that:") to one of its items ("(iii) Any
-# individual is an attorney"). A seam is allowed only there: the part before it ends with
-# ":", ";" or a dash, or the part after it starts with a list marker such as "(iii)". So
-# a join can't drop words from inside a sentence, such as a "not". Each part is at least
-# MIN_QUOTE characters and starts within MAX_GAP characters of the previous one's end.
 MAX_PARTS = 5
 MAX_GAP = 600
-
-
-class Kind(StrEnum):
-    RULE = "rule"
-    APPLIES_TO = "applies_to"
-    EXCEPTION = "exception"
-    EXAMPLE = "example"
-    ACTION = "action"
 
 
 class Item(BaseModel):
     """One fact, as the model returns it."""
 
-    kind: Kind
     statement: str = Field(min_length=10)
-    citation: str | None = None
+    cite: str | None = None
     evidence: list[str] = Field(min_length=1)
 
 
 class Extracted(Item):
-    """A kept item, with where it came from."""
+    """A kept fact, with where it came from."""
 
     id: str
     topic: str
@@ -84,77 +71,59 @@ class Extracted(Item):
 class Topic:
     id: str
     title: str
-    passages: tuple[str, ...]
+    sources: tuple[str, ...]
 
 
-def load_topics(path: Path = TOPICS) -> list[Topic]:
-    data = tomllib.loads(path.read_text(encoding="utf-8"))
-    topics = [Topic(t["id"], t["title"], tuple(t["passages"])) for t in data["topic"]]
-    known = passages()
-    for topic in topics:
-        if missing := [p for p in topic.passages if p not in known]:
-            raise ValueError(f"topic {topic.id}: unknown passages {missing}")
+def load_topics(root: Path = ROOT) -> list[Topic]:
+    path = root / "topics.toml"
+    if not path.is_file():
+        return []
+    rows: list[dict[str, Any]] = tomllib.loads(path.read_text(encoding="utf-8")).get("topic", [])
+    topics = [Topic(str(t["id"]), str(t["title"]), tuple(t["sources"])) for t in rows]
     if len({t.id for t in topics}) != len(topics):
         raise ValueError("topic ids must be unique")
     return topics
 
 
 SYSTEM = """\
-You extract facts about consumers' rights against debt collectors from one passage of US \
-law or government guidance, for a knowledge base that a consumer-facing assistant reads.
+You extract facts from one passage of a source document, for a knowledge base that a \
+customer-facing assistant reads. A person reviews every fact before the assistant sees it.
 
 Return JSON only: {"items": [...]}, each item:
-  "kind": one of "rule" (what a debt collector must or must not do), "applies_to" (who or \
-what a rule covers), "exception" (when a rule does not apply), "example" (a concrete \
-illustration the passage gives), "action" (something the consumer can do);
   "statement": one fact in plain English, one sentence, understandable on its own;
-  "citation": the most specific section and paragraph that states it, written as \
-"12 CFR 1006.6(b)(1)", "comment 6(b)(1)-2" or "15 U.S.C. 1692c(a)(1)"; null for a \
-guidance page;
+  "cite": the heading or section of the passage that states it, or null;
   "evidence": one or more exact quotes from the passage that state the fact, copied \
 word for word, each a contiguous span with no ellipses.
 
 Rules:
-- One fact per item. Split a list of prohibitions into one item each.
+- One fact per item. Split a list of conditions or exceptions into one item each.
 - Only facts the passage states. Nothing from memory, no advice the passage doesn't give.
 - Only facts relevant to the topic. Return {"items": []} if the passage has none.
-- Skip definitions of terms unless the topic is about who or what is covered.
 """
 
 
 def messages(topic: Topic, passage: Passage) -> list[dict[str, Any]]:
-    kind = f"law, {passage.source} section {passage.section}" if passage.is_law else "guidance page"
-    user = (
-        f"Topic: {topic.title}\n"
-        f"Passage: {passage.id} ({kind})\n\n"
-        f"<passage>\n{passage.text}\n</passage>"
-    )
+    user = f"Topic: {topic.title}\nPassage: {passage.id}\n\n<passage>\n{passage.text}\n</passage>"
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
 
 
 # ---- checks done in code --------------------------------------------------------------
 
 
-def _cited_section(canonical: str) -> str:
-    """12cfr1006.6(b) -> 1006.6; comment6(b)-1 -> 1006.6; 15usc1692c(a) -> 1692c."""
-    if found := re.match(r"comment(\d+)", canonical):
-        return f"1006.{found.group(1)}"
-    return section_of(canonical).removeprefix("12cfr").removeprefix("15usc")
-
-
 def norm(text: str) -> str:
-    """norm_text, plus "( e.g." read as "(e.g.": PDF and HTML text breaks lines there."""
-    return re.sub(r"\s+\)", ")", re.sub(r"\(\s+", "(", norm_text(text)))
+    """Lower case, straight quotes and dashes, single spaces."""
+    text = unicodedata.normalize("NFKC", text).lower()
+    text = text.translate(str.maketrans("\u2018\u2019\u201c\u201d\u2013\u2014", "''\"\"--"))
+    return re.sub(r"\s+", " ", text).strip()
 
 
-_SEAM_END = (":", ";", "\u2014", "-")
-_MARKER = re.compile(r"\(\w{1,5}\)")
+_SEAM_END = (":", ";", "-")
+_MARKER = re.compile(r"(\(\w{1,5}\)|\w{1,3}[.)]|[-*])\s")
 
 
 def _longest_prefix(quote: str, text: str, start: int, end: int) -> tuple[int, int]:
     """(length, position) of the longest prefix of `quote` found in text[start:end]."""
-    low, where = 0, -1
-    high = len(quote)
+    low, where, high = 0, -1, len(quote)
     while low < high:
         mid = (low + high + 1) // 2
         at = text.find(quote[:mid], start, end)
@@ -174,11 +143,7 @@ def _seam_before(quote: str, length: int) -> int:
 
 
 def locate(quote: str, text: str) -> list[tuple[int, int]] | None:
-    """Where a quote is in a passage (both normalised with `norm`), as verbatim parts.
-
-    One part when the quote is there whole; several when it joins parts of a list (see
-    MAX_PARTS); None when it isn't there.
-    """
+    """Where a normalised quote is in normalised text, as verbatim parts; None if absent."""
     if (at := text.find(quote)) >= 0:
         return [(at, at + len(quote))]
     parts: list[tuple[int, int]] = []
@@ -211,17 +176,11 @@ def problems(item: Item, passage: Passage) -> list[str]:
             found.append(f"quote too short: {quote!r}")
         elif locate(q, text) is None:
             found.append(f"quote not in passage: {quote[:80]!r}")
-    if passage.is_law:
-        canonical = norm_citation(item.citation or "")
-        if canonical is None:
-            found.append(f"citation missing or unreadable: {item.citation!r}")
-        elif _cited_section(canonical) != passage.section:
-            found.append(f"cites {item.citation!r}, outside {passage.section}")
     return found
 
 
 def item_id(topic: str, passage: str, statement: str) -> str:
-    digest = hashlib.sha256(f"{topic}|{passage}|{norm_text(statement)}".encode()).hexdigest()
+    digest = hashlib.sha256(f"{topic}|{passage}|{norm(statement)}".encode()).hexdigest()
     return f"{topic}-{digest[:10]}"
 
 
@@ -245,11 +204,11 @@ def cache_key(model: str, msgs: list[dict[str, Any]], max_tokens: int) -> str:
 
 
 def parse(content: str) -> list[Any]:
-    """The items list from a reply; raises ValueError when the reply isn't that shape."""
+    """The items list from a reply; raises ValueError or TypeError when it isn't that shape."""
     text = content.strip()
     if fenced := re.match(r"^```(?:json)?\s*(.*?)\s*```$", text, re.S):
         text = fenced.group(1)
-    data = json.loads(text)
+    data: Any = json.loads(text)
     if not isinstance(data, dict) or not isinstance(data.get("items"), list):  # pyright: ignore[reportUnknownMemberType]
         raise TypeError('expected {"items": [...]}')
     return list(data["items"])  # pyright: ignore[reportUnknownArgumentType]
@@ -257,9 +216,9 @@ def parse(content: str) -> list[Any]:
 
 @dataclass(frozen=True)
 class Settings:
-    model: str  # part of the cache key; the client already knows which model it calls
+    model: str  # part of the cache key
     max_tokens: int = MAX_TOKENS
-    cache: Path | None = CACHE
+    cache: Path | None = ROOT / ".cache" / "extract"
 
 
 @dataclass
@@ -280,7 +239,6 @@ class Run:
     calls: list[CallReport] = field(default_factory=list[CallReport])
 
     def report(self) -> dict[str, Any]:
-        dropped = sum(len(c.dropped) for c in self.calls)
         statuses: dict[str, int] = {}
         for call in self.calls:
             statuses[call.status] = statuses.get(call.status, 0) + 1
@@ -288,7 +246,7 @@ class Run:
             "prompt_version": PROMPT_VERSION,
             "model": self.model,
             "kept": len(self.items),
-            "dropped": dropped,
+            "dropped": sum(len(c.dropped) for c in self.calls),
             "calls": statuses,
             "tokens": sum(c.tokens for c in self.calls),
             "per_call": [c.__dict__ for c in self.calls],
@@ -300,10 +258,9 @@ async def _ask(
 ) -> tuple[str | None, str, int]:
     """(content, status, tokens). Content is None when the reply was cut off twice."""
     tokens = 0
-    cache = settings.cache
     for limit in (settings.max_tokens, settings.max_tokens * 2):
         key = cache_key(settings.model, msgs, limit)
-        hit = cache / f"{key}.json" if cache else None
+        hit = settings.cache / f"{key}.json" if settings.cache else None
         if hit and hit.exists():
             return json.loads(hit.read_text(encoding="utf-8"))["content"], "cached", tokens
         reply = await client.complete(msgs, max_tokens=limit)
@@ -328,34 +285,26 @@ async def extract_one(
         return [], report
     try:
         raw = parse(content)
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError) as error:
         report.status = "unparseable"
-        report.notes.append(str(exc)[:200])
+        report.notes.append(str(error)[:200])
         return [], report
     kept: list[Extracted] = []
     seen: set[str] = set()
-    text = norm(passage.text)
     for raw_entry in raw:
-        entry = raw_entry
+        entry: Any = raw_entry
         if isinstance(entry, dict) and isinstance(entry.get("evidence"), str):  # pyright: ignore[reportUnknownMemberType]
             entry = {**entry, "evidence": [entry["evidence"]]}  # pyright: ignore[reportUnknownVariableType]
             report.notes.append("read a single quote given as a string as a list of one")
         try:
             item = Item.model_validate(entry)
-        except ValidationError as exc:
-            report.dropped.append(
-                {"item": entry, "reasons": [f"invalid: {exc.errors()[0]['msg']}"]}
-            )
+        except ValidationError as error:
+            reason = f"invalid: {error.errors()[0]['msg']}"
+            report.dropped.append({"item": entry, "reasons": [reason]})
             continue
-        if not passage.is_law and item.citation:
-            report.notes.append(f"removed citation {item.citation!r} from a guidance item")
-            item = item.model_copy(update={"citation": None})
         if reasons := problems(item, passage):
             report.dropped.append({"item": item.model_dump(mode="json"), "reasons": reasons})
             continue
-        for quote in item.evidence:
-            if len(located := locate(norm(quote), text) or []) > 1:
-                report.notes.append(f"quote joined from {len(located)} parts: {quote[:60]!r}")
         iid = item_id(topic.id, passage.id, item.statement)
         if iid in seen:
             report.notes.append(f"dropped a repeat of {iid}")
@@ -374,24 +323,26 @@ async def extract_one(
     return kept, report
 
 
-async def extract(client: Model, settings: Settings, topics: list[Topic]) -> Run:
+async def extract(
+    client: Model, settings: Settings, topics: list[Topic], known: dict[str, Passage]
+) -> Run:
     """Every (topic, passage), in order. Stops calling once the token budget is spent."""
     run = Run(settings.model)
-    known = passages()
     stopped = False
     for topic in topics:
-        for pid in topic.passages:
+        for passage in (p for p in known.values() if p.source in topic.sources):
             if stopped:
-                run.calls.append(CallReport(topic.id, pid))
+                run.calls.append(CallReport(topic.id, passage.id))
                 continue
             try:
-                items, report = await extract_one(client, settings, topic, known[pid])
+                items, report = await extract_one(client, settings, topic, passage)
             except BudgetExceededError:
                 stopped = True
-                run.calls.append(CallReport(topic.id, pid, notes=["token budget spent"]))
+                run.calls.append(CallReport(topic.id, passage.id, notes=["token budget spent"]))
                 continue
-            except LLMError as exc:
-                run.calls.append(CallReport(topic.id, pid, status="error", notes=[str(exc)[:200]]))
+            except LLMError as error:
+                report = CallReport(topic.id, passage.id, status="error", notes=[str(error)[:200]])
+                run.calls.append(report)
                 continue
             run.items.extend(items)
             run.calls.append(report)
@@ -401,7 +352,7 @@ async def extract(client: Model, settings: Settings, topics: list[Topic]) -> Run
 # ---- files ----------------------------------------------------------------------------
 
 
-def save(run: Run, out: Path = OUT) -> None:
+def save(run: Run, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     lines = "".join(i.model_dump_json() + "\n" for i in run.items)
     (out / "items.jsonl").write_text(lines, encoding="utf-8")
@@ -409,18 +360,22 @@ def save(run: Run, out: Path = OUT) -> None:
     (out / "report.json").write_text(report, encoding="utf-8")
 
 
-def load_items(out: Path = OUT) -> list[Extracted]:
+def load_items(out: Path) -> list[Extracted]:
     path = out / "items.jsonl"
-    if not path.exists():
+    if not path.is_file():
         return []
-    return [Extracted.model_validate_json(line) for line in path.read_text().splitlines() if line]
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [Extracted.model_validate_json(line) for line in lines if line]
 
 
-def check_saved(out: Path = OUT) -> list[str]:
-    """Problems with saved items: the same checks as extraction, so edits can't slip past."""
-    known = passages()
+def check_saved(root: Path = ROOT) -> list[str]:
+    """The same checks as extraction, on the saved items, so a hand edit can't slip past."""
     found: list[str] = []
-    for item in load_items(out):
+    try:
+        known = passages(root)
+    except SourceError as error:
+        return [str(error)]
+    for item in load_items(root / "extracted"):
         passage = known.get(item.passage)
         if passage is None:
             found.append(f"{item.id}: unknown passage {item.passage}")
@@ -431,39 +386,41 @@ def check_saved(out: Path = OUT) -> list[str]:
     return found
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, root: Path = ROOT, client: Model | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m knowledge.extract")
     sub = parser.add_subparsers(dest="command", required=True)
-    run_p = sub.add_parser("run", help="extract with the model in LLM_MODEL (paid)")
-    run_p.add_argument("--topic", action="append", help="only these topic ids")
-    run_p.add_argument("--out", type=Path, default=OUT)
-    run_p.add_argument("--max-tokens", type=int, default=MAX_TOKENS)
-    run_p.add_argument("--no-cache", action="store_true")
-    check_p = sub.add_parser("check", help="re-check saved items against the sources")
-    check_p.add_argument("--out", type=Path, default=OUT)
+    go = sub.add_parser("run", help="extract with the model in LLM_MODEL (paid)")
+    go.add_argument("--topic", action="append", help="only these topic ids")
+    go.add_argument("--max-tokens", type=int, default=MAX_TOKENS)
+    go.add_argument("--no-cache", action="store_true")
+    sub.add_parser("check", help="re-check saved items against the locked sources")
     args = parser.parse_args(argv)
 
     if args.command == "check":
-        found = check_saved(args.out)
+        found = check_saved(root)
         for line in found:
             print(line)
-        print(f"{len(load_items(args.out))} items, {len(found)} problems.")
+        print(f"{len(load_items(root / 'extracted'))} items, {len(found)} problems.")
         return 1 if found else 0
 
-    topics = load_topics()
+    topics = load_topics(root)
     if args.topic:
         topics = [t for t in topics if t.id in set(args.topic)]
-        if not topics:
-            parser.error(f"no topics match {args.topic}")
-    client = ChatClient.from_env()
-    settings = Settings(client.model, args.max_tokens, None if args.no_cache else CACHE)
-    run = asyncio.run(extract(client, settings, topics))
-    save(run, args.out)
+    if not topics:
+        parser.error("no topics to extract: add them to knowledge/topics.toml")
+    chat = ChatClient.from_env() if client is None else None
+    model: Model = client or chat  # type: ignore[assignment]
+    name = chat.model if chat else "scripted"
+    cache = None if args.no_cache else root / ".cache" / "extract"
+    run = asyncio.run(
+        extract(model, Settings(name, args.max_tokens, cache), topics, passages(root))
+    )
+    save(run, root / "extracted")
     report = run.report()
     print(json.dumps({k: v for k, v in report.items() if k != "per_call"}, indent=2))
-    print(json.dumps(client.usage_report(), indent=2))
-    not_run = report["calls"].get("not run", 0)
-    return 1 if not_run else 0
+    if chat:
+        print(json.dumps(chat.usage_report(), indent=2))
+    return 1 if report["calls"].get("not run", 0) else 0
 
 
 if __name__ == "__main__":

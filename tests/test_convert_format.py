@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from knowledge import blocks as kb
+from knowledge.legal import blocks as kb
 
 pytestmark = pytest.mark.unit
 

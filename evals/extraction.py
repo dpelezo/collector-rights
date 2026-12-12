@@ -26,8 +26,8 @@ from pydantic import BaseModel, Field, ValidationError
 
 from evals.drafts import split_for
 from evals.rights import norm_citation, norm_text, section_of
-from knowledge.extract import load_topics
-from knowledge.passages import passages
+from knowledge.legal.extract import load_topics
+from knowledge.legal.passages import passages
 
 CATALOG = Path(__file__).parent / "extraction_catalog"
 DRAFTS = CATALOG / "drafts.jsonl"
