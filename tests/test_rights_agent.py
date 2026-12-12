@@ -143,11 +143,11 @@ def test_a_released_block_becomes_a_rule() -> None:
         {
             "id": "x:1",
             "statement": "A rule.",
-            "citation": "12 CFR 1006.6(e)",
+            "cite": "12 CFR 1006.6(e)",
             "sources": [
-                {"passage": "reg-f:1006.6"},
-                {"passage": "reg-f:comment-1006.6"},
-                {"passage": "cfpb-stop"},
+                {"source": "reg-f:1006.6"},
+                {"source": "reg-f:comment-1006.6"},
+                {"source": "cfpb-stop"},
             ],
         }
     )
@@ -189,8 +189,7 @@ async def test_load_release_reads_the_current_release_only() -> None:
     block = {
         "id": "x:1",
         "statement": "A rule.",
-        "citation": None,
-        "sources": [{"passage": "cfpb-stop"}],
+        "sources": [{"source": "cfpb-stop"}],
     }
     conn = Conn([("r0010", block)])
     release, rules = await ra.load_release(conn)
@@ -341,11 +340,13 @@ def _block(
     block: dict[str, Any] = {
         "id": bid,
         "statement": statement,
-        "citation": citation,
-        "sources": [{"passage": passage}],
+        "sources": [{"source": passage}],
+        "fields": {"kind": "rule"},
     }
+    if citation:
+        block["cite"] = citation
     if explains:
-        block["explains"] = explains
+        block["fields"]["explains"] = explains
     return block
 
 

@@ -70,22 +70,25 @@ def source_urls(path: Path = SOURCES) -> dict[str, str]:
 def rules_from_blocks(blocks: list[dict[str, Any]]) -> list[Rule]:
     """A release's blocks as Rules, with each guidance rule given the citations of the
     legal rules it explains."""
-    citation = {b["id"]: b.get("citation") for b in blocks}
+    citation = {b["id"]: b.get("cite") for b in blocks}
     rules: list[Rule] = []
     for block in blocks:
         rule = rule_from_block(block)
-        linked = tuple(c for i in block.get("explains", []) if (c := citation.get(i)))
+        explains = block.get("fields", {}).get("explains", [])
+        linked = tuple(c for i in explains if (c := citation.get(i)))
         rules.append(replace(rule, explained=linked) if linked else rule)
     return rules
 
 
 def rule_from_block(block: dict[str, Any]) -> Rule:
-    """A released block (the `block` jsonb in knowledge_rules) as a Rule."""
-    passages = [s["passage"] for s in block["sources"]]
+    """A released block, in the recipe's format (the `block` jsonb in knowledge_rules), as
+    a Rule. The legal citation is `cite`; `fields.explains` names the rules a guidance
+    block explains."""
+    passages = [s["source"] for s in block["sources"]]
     return Rule(
         id=block["id"],
         text=block["statement"],
-        citation=block.get("citation"),
+        citation=block.get("cite"),
         sources=tuple(dict.fromkeys(p.split(":")[0] for p in passages)),
     )
 

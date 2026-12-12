@@ -19,12 +19,10 @@ QUOTE = "Not state that the consumer owes any debt"
 def block(rule_id: str = "12cfr1006.10(b)(2):abc123", **changes: object) -> kb.Block:
     base: dict[str, object] = {
         "id": rule_id,
-        "kind": Kind.RULE,
-        "citation": "12 CFR 1006.10(b)(2)",
+        "cite": "12 CFR 1006.10(b)(2)",
         "topics": ["location"],
-        "sources": [
-            {"passage": "reg-f:1006.10", "citation": "12 CFR 1006.10(b)(2)", "evidence": [QUOTE]}
-        ],
+        "sources": [{"source": "reg-f:1006.10", "evidence": [QUOTE]}],
+        "fields": {"kind": Kind.RULE.value, "source_citations": ["12 CFR 1006.10(b)(2)"]},
         "statement": "A collector looking for you must not say you owe a debt.",
     }
     return kb.Block.model_validate({**base, **changes})
@@ -49,15 +47,39 @@ def test_a_block_round_trips_through_markdown() -> None:
 
 def test_a_guidance_block_has_no_citation() -> None:
     b = block(
-        "cfpb-stop:abcdef", citation=None, sources=[{"passage": "cfpb-stop", "evidence": [QUOTE]}]
+        "cfpb-stop:abcdef",
+        cite=None,
+        sources=[{"source": "cfpb-stop", "evidence": [QUOTE]}],
+        fields={"kind": Kind.ACTION.value},
     )
-    assert "citation" not in kb.render(b)
-    assert kb.parse(kb.render(b)).citation is None
+    assert "cite" not in kb.render(b)
+    assert "source_citations" not in kb.render(b)
+    assert kb.parse(kb.render(b)).cite is None
+    assert kb.parse(kb.render(b)).kind is Kind.ACTION
 
 
-def test_file_names_come_from_ids() -> None:
-    assert kb.slug("12cfr1006.14(b)(2)(i)(a):78b0f7") == "12cfr1006.14-b-2-i-a--78b0f7"
-    assert kb.slug("comment6(b)(1)-1:aa") == "comment6-b-1-1--aa"
+def test_file_names_come_from_ids_as_the_recipe_names_them() -> None:
+    assert kb.file_stem("12cfr1006.14(b)(2)(i)(a):78b0f7") == "12cfr1006.14-b-2-i-a-78b0f7"
+    assert kb.file_stem("comment6(b)(1)-1:aa") == "comment6-b-1--1-aa"  # ")" then "-"
+    assert block("12cfr1006.14(a):413e19").filename == "12cfr1006.14-a-413e19.md"
+
+
+def test_corpus_order_is_the_order_of_the_old_file_names() -> None:
+    """Retrieval breaks ties by corpus order; every eval run used the old file-name order."""
+    assert kb.legacy_slug("12cfr1006.14(b)(2)(i)(a):78b0f7") == "12cfr1006.14-b-2-i-a--78b0f7"
+    rows = [
+        block("12cfr1006.6(b)(1):5fc219", topics=["communications"]).data(),
+        block("12cfr1006.18(a):000001", topics=["communications"]).data(),
+        block("12cfr1006.1(c)(1):15c461", topics=["definitions"]).data(),
+        block("12cfr1006.10(b)(2):abc123", topics=["communications"]).data(),
+    ]
+    ordered = [r["id"] for r in kb.corpus_order(rows)]
+    assert ordered == [
+        "12cfr1006.10(b)(2):abc123",
+        "12cfr1006.18(a):000001",
+        "12cfr1006.6(b)(1):5fc219",
+        "12cfr1006.1(c)(1):15c461",
+    ]
 
 
 def test_a_file_without_frontmatter_is_refused() -> None:
@@ -66,18 +88,18 @@ def test_a_file_without_frontmatter_is_refused() -> None:
 
 
 def test_approving_moves_stamps_and_appends_a_release(root: Path) -> None:
-    moved = kb.approve("location", pr=21, on="2026-12-06", root=root)
+    moved = kb.approve("location", pr=21, date="2026-12-06", root=root)
     assert len(moved) == 2
-    assert all(b.approved == kb.Approval(by="owner", pr=21, on="2026-12-06") for b in moved)
+    assert all(b.approved == kb.Approval(by="owner", pr=21, date="2026-12-06") for b in moved)
     assert not (root / "draft" / "location").exists()
     assert len(kb.read_blocks(root / "published")) == 2
     (line,) = kb.load_releases(root / "releases.jsonl")
-    assert (line.id, line.rules, line.supersedes, line.pr) == ("r0001", 2, None, 21)
+    assert (line.id, line.blocks, line.supersedes, line.pr) == ("r0001", 2, None, 21)
     assert line.hash == kb.release_hash(kb.read_blocks(root / "published"))
 
-    kb.approve("remedies", pr=22, on="2026-12-07", root=root)
+    kb.approve("remedies", pr=22, date="2026-12-07", root=root)
     second = kb.load_releases(root / "releases.jsonl")[-1]
-    assert (second.id, second.rules, second.supersedes) == ("r0002", 3, "r0001")
+    assert (second.id, second.blocks, second.supersedes) == ("r0002", 3, "r0001")
 
 
 def test_approving_one_passage_leaves_the_rest_as_drafts(root: Path) -> None:
@@ -85,21 +107,22 @@ def test_approving_one_passage_leaves_the_rest_as_drafts(root: Path) -> None:
         "15usc1692b(2):fff000",
         sources=[
             {
-                "passage": "fdcpa:1692b",
-                "citation": "15 U.S.C. 1692b(2)",
+                "source": "fdcpa:1692b",
                 "evidence": ["shall not state that such consumer owes any such debt"],
             }
         ],
+        cite="15 U.S.C. 1692b(2)",
+        fields={"kind": Kind.RULE.value, "source_citations": ["15 U.S.C. 1692b(2)"]},
     )
     kb.write_blocks([other], root / "draft")
-    moved = kb.approve("location", pr=21, on="2026-12-06", passage="fdcpa:1692b", root=root)
+    moved = kb.approve("location", pr=21, date="2026-12-06", passage="fdcpa:1692b", root=root)
     assert [b.id for b in moved] == ["15usc1692b(2):fff000"]
     assert len(kb.read_blocks(root / "draft" / "location")) == 2
 
 
 def test_approving_nothing_is_refused(root: Path) -> None:
     with pytest.raises(ValueError, match="no drafts"):
-        kb.approve("harassment", pr=1, on="2026-12-06", root=root)
+        kb.approve("harassment", pr=1, date="2026-12-06", root=root)
 
 
 def test_dropping_removes_the_draft_and_records_it(root: Path) -> None:
@@ -112,17 +135,17 @@ def test_dropping_removes_the_draft_and_records_it(root: Path) -> None:
 
 def test_a_rollback_line_points_current_at_an_earlier_release() -> None:
     lines = [
-        kb.Release(id="r0001", hash="a", rules=1, supersedes=None, pr=1, on="2026-12-06"),
-        kb.Release(id="r0002", hash="b", rules=2, supersedes="r0001", pr=2, on="2026-12-07"),
+        kb.Release(id="r0001", hash="a", blocks=1, supersedes=None, pr=1, date="2026-12-06"),
+        kb.Release(id="r0002", hash="b", blocks=2, supersedes="r0001", pr=2, date="2026-12-07"),
     ]
     assert kb.current(lines) == "r0002"
     back = kb.Release(
         id="r0003",
         hash="a",
-        rules=1,
+        blocks=1,
         supersedes="r0002",
         pr=3,
-        on="2026-12-08",
+        date="2026-12-08",
         rollback_to="r0001",
     )
     assert kb.current([*lines, back]) == "r0001"
@@ -130,24 +153,26 @@ def test_a_rollback_line_points_current_at_an_earlier_release() -> None:
 
 
 def test_release_problems_catch_edits_gaps_and_unknown_rollbacks() -> None:
-    b = block(approved={"by": "owner", "pr": 1, "on": "2026-12-06"})
+    b = block(approved={"by": "owner", "pr": 1, "date": "2026-12-06"})
     good = kb.Release(
-        id="r0001", hash=kb.release_hash([b]), rules=1, supersedes=None, pr=1, on="2026-12-06"
+        id="r0001", hash=kb.release_hash([b]), blocks=1, supersedes=None, pr=1, date="2026-12-06"
     )
     assert kb.release_problems([good], [b]) == []
     edited = good.model_copy(update={"hash": "edited"})
     assert "hash doesn't match" in kb.release_problems([edited], [b])[0]
     skipped = good.model_copy(update={"id": "r0002"})
     assert "out of sequence" in kb.release_problems([skipped], [b])[0]
-    wrong = kb.Release(id="r0002", hash=good.hash, rules=1, supersedes=None, pr=2, on="2026-12-07")
+    wrong = kb.Release(
+        id="r0002", hash=good.hash, blocks=1, supersedes=None, pr=2, date="2026-12-07"
+    )
     assert any("supersedes None" in p for p in kb.release_problems([good, wrong], [b]))
     unknown = kb.Release(
         id="r0002",
         hash="x",
-        rules=1,
+        blocks=1,
         supersedes="r0001",
         pr=2,
-        on="2026-12-07",
+        date="2026-12-07",
         rollback_to="r0009",
     )
     assert any("unknown r0009" in p for p in kb.release_problems([good, unknown], [b]))
@@ -157,14 +182,19 @@ def test_release_problems_catch_edits_gaps_and_unknown_rollbacks() -> None:
 def test_block_problems_find_missing_quotes_and_bad_citations() -> None:
     assert kb.block_problems(block()) == []
     bad = block(
-        citation="the FDCPA",
-        sources=[{"passage": "reg-f:1006.10", "evidence": ["words that are not in the passage"]}],
+        cite="the FDCPA",
+        sources=[{"source": "reg-f:1006.10", "evidence": ["words that are not in the passage"]}],
     )
     found = kb.block_problems(bad)
     assert any("quote not in" in p for p in found)
     assert any("unreadable citation" in p for p in found)
-    assert kb.block_problems(block(sources=[{"passage": "nope", "evidence": [QUOTE]}])) == [
+    assert kb.block_problems(block(sources=[{"source": "nope", "evidence": [QUOTE]}])) == [
         "unknown passage nope"
+    ]
+    assert kb.block_problems(block(fields={})) == ["fields.kind is missing"]
+    two_citations = block(fields={"kind": "rule", "source_citations": ["a", "b"]})
+    assert kb.block_problems(two_citations) == [
+        "fields.source_citations doesn't have one entry per source"
     ]
 
 
@@ -210,7 +240,7 @@ def test_the_check_catches_a_hand_edited_draft(tmp_path: Path) -> None:
 def test_published_blocks_must_be_approved_and_named_by_id(tmp_path: Path) -> None:
     root = _unreviewed(tmp_path)
     topic = _a_draft_topic(root)
-    kb.approve(topic, pr=999, on="2026-12-06", root=root)
+    kb.approve(topic, pr=999, date="2026-12-06", root=root)
     assert kb.problems(root) == []
     path = next((root / "published" / topic).rglob("*.md"))
     unstamped = kb.parse(path.read_text()).model_copy(update={"approved": None})
@@ -242,22 +272,25 @@ def test_draft_check_cli(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_explains_round_trips_and_is_left_out_when_empty() -> None:
     plain = block()
-    linked = block(explains=["15usc1692b(2):fff000"])
+    linked = block(fields={"kind": "rule", "explains": ["15usc1692b(2):fff000"]})
     assert "explains" not in kb.render(plain)
-    assert "explains" not in plain.data()
-    assert "explains:\n- 15usc1692b(2):fff000\n" in kb.render(linked)
+    assert "explains" not in plain.data()["fields"]
+    assert linked.explains == ["15usc1692b(2):fff000"]
+    assert "  explains:\n  - 15usc1692b(2):fff000\n" in kb.render(linked)
     assert kb.parse(kb.render(linked)) == linked
     assert kb.release_hash([plain]) != kb.release_hash([linked])
 
 
-def test_the_hash_of_a_block_without_links_is_unchanged() -> None:
+def test_the_hash_is_the_recipes() -> None:
+    """agent-launchpad's `knowledge` recipe hashes `data()` the same way (agent-launchpad#142)."""
     b = block()
-    legacy = sorted([b.model_dump(mode="json", exclude={"explains"})], key=lambda r: r["id"])
+    rows = sorted([b.data()], key=lambda r: r["id"])
     import hashlib  # noqa: PLC0415
     import json as _json  # noqa: PLC0415
 
-    body = _json.dumps(legacy, sort_keys=True, ensure_ascii=False)
+    body = _json.dumps(rows, sort_keys=True, ensure_ascii=False)
     assert kb.release_hash([b]) == hashlib.sha256(body.encode()).hexdigest()
+    assert "fields" not in block(fields={}).data()
 
 
 def test_explains_must_name_a_published_legal_rule(tmp_path: Path) -> None:
@@ -265,11 +298,10 @@ def test_explains_must_name_a_published_legal_rule(tmp_path: Path) -> None:
     path = next(iter(sorted((root / "published").rglob("cfpb-*.md"))))
     guidance = kb.parse(path.read_text())
     other_guidance = next(
-        b for b in kb.read_blocks(root / "published") if not b.citation and b.id != guidance.id
+        b for b in kb.read_blocks(root / "published") if not b.cite and b.id != guidance.id
     )
-    path.write_text(
-        kb.render(guidance.model_copy(update={"explains": [other_guidance.id, "nope:000000"]}))
-    )
+    fields = {**guidance.fields, "explains": [other_guidance.id, "nope:000000"]}
+    path.write_text(kb.render(guidance.model_copy(update={"fields": fields})))
     found = kb.problems(root)
     assert any(
         f"explains {other_guidance.id}, which isn't a published legal rule" in p for p in found

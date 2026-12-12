@@ -31,17 +31,17 @@ def empty() -> None:
 def block(n: int, statement: str = "A collector must not call before 8 a.m.") -> kb.Block:
     return kb.Block(
         id=f"12cfr1006.6(b)(1)(i):00000{n}",
-        kind=Kind.RULE,
-        citation="12 CFR 1006.6(b)(1)(i)",
+        cite="12 CFR 1006.6(b)(1)(i)",
         topics=["communications"],
-        sources=[kb.BlockSource(passage="reg-f:1006.6", evidence=["a quote long enough to count"])],
+        sources=[kb.Source(source="reg-f:1006.6", evidence=["a quote long enough to count"])],
+        fields={"kind": Kind.RULE.value},
         statement=f"{statement} ({n})",
-        approved=kb.Approval(by="owner", pr=1, on="2026-12-06"),
+        approved=kb.Approval(by="owner", pr=1, date="2026-12-06"),
     )
 
 
 def release(blocks: list[kb.Block], prior: list[kb.Release]) -> kb.Release:
-    return kb.next_release(prior, blocks, pr=len(prior) + 1, on="2026-12-06")
+    return kb.next_release(prior, blocks, pr=len(prior) + 1, date="2026-12-06")
 
 
 def test_load_is_idempotent_reads_back_and_points_current() -> None:
@@ -64,10 +64,10 @@ def test_a_new_release_supersedes_and_a_rollback_moves_the_pointer() -> None:
     back = kb.Release(
         id="r0003",
         hash=lines[0].hash,
-        rules=1,
+        blocks=1,
         supersedes="r0002",
         pr=3,
-        on="2026-12-07",
+        date="2026-12-07",
         rollback_to="r0001",
     )
     assert pub.load(url(), [*lines, back], second) == ("r0001", "already loaded")
@@ -97,10 +97,10 @@ def test_rolling_back_to_a_release_never_loaded_is_refused() -> None:
     back = kb.Release(
         id="r0002",
         hash="x",
-        rules=1,
+        blocks=1,
         supersedes="r0001",
         pr=2,
-        on="2026-12-07",
+        date="2026-12-07",
         rollback_to="r0001",
     )
     with pytest.raises(pub.PublishError, match="never loaded"):
@@ -138,7 +138,9 @@ def test_a_new_database_starts_at_the_current_release() -> None:
 
 def test_a_block_with_links_loads_and_reads_back() -> None:
     law = block(1)
-    guidance = block(2).model_copy(update={"citation": None, "explains": [law.id]})
+    guidance = block(2).model_copy(
+        update={"cite": None, "fields": {"kind": Kind.ACTION.value, "explains": [law.id]}}
+    )
     lines = [release([law, guidance], [])]
     assert pub.load(url(), lines, [law, guidance]) == ("r0001", "loaded")
     with psycopg.connect(url()) as conn:
