@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SOURCES_TEXT = ROOT / "sources" / "text"
 GUIDANCE = ("cfpb-calls", "cfpb-dispute", "cfpb-stop", "cfpb-validation")
 

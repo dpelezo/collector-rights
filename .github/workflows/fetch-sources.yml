@@ -25,7 +25,7 @@ jobs:
       - name: Install (fails if uv.lock is out of date)
         run: uv sync --locked
       - name: Fetch and check each source
-        run: uv run python -m knowledge.sources fetch
+        run: uv run python -m knowledge.legal.sources fetch
       - name: Push the snapshots to their own branch, for review
         if: always()
         env:

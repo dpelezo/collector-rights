@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from app import rights as ra
+from app.knowledge import Fact, Release
 from tests.fakes import ScriptedModel, text
 
 pytestmark = [pytest.mark.unit, pytest.mark.anyio]
@@ -185,24 +186,79 @@ class Conn:
         return Cursor(self.rows)
 
 
-async def test_load_release_reads_the_current_release_only() -> None:
-    block = {
-        "id": "x:1",
-        "statement": "A rule.",
-        "sources": [{"source": "cfpb-stop"}],
-    }
-    conn = Conn([("r0010", block)])
-    release, rules = await ra.load_release(conn)
-    assert (release, [r.id for r in rules]) == ("r0010", ["x:1"])
-    assert "knowledge_current" in conn.queries[0]
-    assert not any(
-        q.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE")) for q in conn.queries
+class Fixed:
+    """A release source serving one release, as the recipe's FileSource would after its check."""
+
+    def __init__(self, release: Release | None) -> None:
+        self.release = release
+
+    async def load(self) -> Release | None:
+        return self.release
+
+
+def fact(fid: str, cite: str | None, topic: str, sources: tuple[str, ...], **fields: Any) -> Fact:
+    return Fact(
+        id=fid,
+        statement=f"Statement of {fid}.",
+        cite=cite or fid,  # the recipe's reader: no `cite` means the id
+        topics=(topic,),
+        sources=sources,
+        fields={"kind": "rule", **fields},
     )
+
+
+async def test_the_release_comes_through_the_recipes_reader_in_corpus_order() -> None:
+    law = fact(
+        "12cfr1006.6(b)(1)(i):aaaaaa", "12 CFR 1006.6(b)(1)(i)", "communications", ("reg-f:1006.6",)
+    )
+    guidance = fact(
+        "cfpb-calls:bbbbbb",
+        None,
+        "communications",
+        ("cfpb-calls", "reg-f:1006.6"),
+        explains=[law.id],
+    )
+    other = fact(
+        "12cfr1006.1(c)(1):cccccc", "12 CFR 1006.1(c)(1)", "definitions", ("reg-f:1006.1",)
+    )
+    release, rules = await ra.load_release(Fixed(Release("r0013", "h", (other, law, guidance))))
+    assert release == "r0013"
+    assert [r.id for r in rules] == [law.id, guidance.id, other.id]  # topic, then old file name
+    by_id = {r.id: r for r in rules}
+    assert by_id[law.id].citation == "12 CFR 1006.6(b)(1)(i)"
+    assert by_id[guidance.id].citation is None
+    assert by_id[guidance.id].cites == ("12 CFR 1006.6(b)(1)(i)",)
+    assert by_id[guidance.id].sources == ("cfpb-calls", "reg-f")
 
 
 async def test_no_release_is_an_error() -> None:
     with pytest.raises(LookupError, match="no current knowledge release"):
-        await ra.load_release(Conn([]))
+        await ra.load_release(Fixed(None))
+
+
+async def test_the_agent_reads_the_same_rules_as_the_eval() -> None:
+    from evals.rights_run import release_rules  # noqa: PLC0415
+
+    release, rules = await ra.load_release()
+    assert (release, rules) == await release_rules()
+
+
+def test_corpus_order_is_the_order_of_the_old_file_names() -> None:
+    """Retrieval breaks ties by corpus order; every eval run used the old file-name order."""
+    assert ra.legacy_slug("12cfr1006.14(b)(2)(i)(a):78b0f7") == "12cfr1006.14-b-2-i-a--78b0f7"
+    rows = [
+        {"id": "12cfr1006.6(b)(1):5fc219", "topics": ["communications"]},
+        {"id": "12cfr1006.18(a):000001", "topics": ["communications"]},
+        {"id": "12cfr1006.1(c)(1):15c461", "topics": ["definitions"]},
+        {"id": "12cfr1006.10(b)(2):abc123", "topics": ["communications"]},
+    ]
+    ordered = [r["id"] for r in ra.corpus_order(rows)]
+    assert ordered == [
+        "12cfr1006.10(b)(2):abc123",
+        "12cfr1006.18(a):000001",
+        "12cfr1006.6(b)(1):5fc219",
+        "12cfr1006.1(c)(1):15c461",
+    ]
 
 
 async def test_postgres_gaps_store_only_the_finding() -> None:

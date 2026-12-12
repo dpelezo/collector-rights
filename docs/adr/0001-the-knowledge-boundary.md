@@ -22,3 +22,7 @@ collector-rights answers questions about debt collection law from knowledge a pi
 - The agent and the pipeline can't share code by accident. Anything both need, such as the release format, goes into a small shared module named here when it's written, and the test learns about it.
 - A release is the only interface between them. The before-and-after comparison (#130) can swap the release for raw documents without touching the agent's code path.
 - Gaps flow from `app/` to `knowledge/` as data (a file or a table), never as a function call.
+
+## Update, 2026-12-11: the release format is the recipe's
+
+The release format now comes from agent-launchpad's `knowledge` recipe (agent-launchpad#142). On the `knowledge/` side it's `knowledge/blocks.py`, which writes and checks blocks and releases. On the `app/` side it's `app/knowledge.py`, which reads the current release and checks its hash. The recipe keeps those two apart, as this ADR does, and its own boundary test agrees with ours. This project's legal pipeline lives in `knowledge/legal/`. The agent no longer reads releases from Postgres: Postgres publish was removed, and gaps stay in the agent's `rights_gaps` table. The line hasn't moved.

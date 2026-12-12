@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch with the extraction results (knowledge/extracted/)
+        description: Branch with the extraction results (knowledge/legal/extracted/)
         required: true
       command:
         description: score, or check-judge to measure agreement with the hand labels

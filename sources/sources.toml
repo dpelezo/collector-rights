@@ -1,6 +1,6 @@
 # The documents the agent's knowledge comes from (#125). Each is a US government work or an
 # edict of government, so its text is committed as a frozen snapshot under sources/.
-# Fetch with the "fetch sources" workflow; `python -m knowledge.sources check` verifies them.
+# Fetch with the "fetch sources" workflow; `python -m knowledge.legal.sources check` verifies them.
 #
 # Law is pinned to dated editions (GovInfo), so a snapshot is reproducible; guidance pages
 # are fetched as they are and dated in the manifest.

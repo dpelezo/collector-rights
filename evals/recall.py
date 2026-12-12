@@ -41,7 +41,7 @@ from app.llm import ChatClient, LLMError
 from evals.extraction import CATALOG, Entry, load_entries
 from evals.judges import chat_client
 from evals.stats import rate
-from knowledge.extract import OUT, Extracted, load_items
+from knowledge.legal.extract import OUT, Extracted, load_items
 
 LABELS = CATALOG / "judge_labels.jsonl"
 JUDGE_CHECK = CATALOG / "judge_check.json"

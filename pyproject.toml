@@ -22,7 +22,9 @@ dependencies = [
     "psycopg[binary,pool]>=3.3.9,<4",
     # <<< recipe: postgres
     "pydantic>=2.12,<3",
+    # >>> recipe: knowledge
     "pyyaml>=6.0.4,<7",
+    # <<< recipe: knowledge
     "uvicorn>=0.44,<1",
 ]
 
@@ -70,9 +72,11 @@ ignore = ["TRY003"]
 
 [tool.ruff.lint.isort]
 known-first-party = [
+    # >>> recipe: knowledge
+    "knowledge",
+    # <<< recipe: knowledge
     "app",
     "evals",
-    "knowledge",
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -84,8 +88,10 @@ known-first-party = [
 include = [
     "app",
     "evals",
-    "knowledge",
     "tests",
+    # >>> recipe: knowledge
+    "knowledge",
+    # <<< recipe: knowledge
 ]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
@@ -103,8 +109,10 @@ addopts = [
     "--strict-config",
     "--cov=app",
     "--cov=evals",
-    "--cov=knowledge",
     "--cov-report=term-missing",
+    # >>> recipe: knowledge
+    "--cov=knowledge",
+    # <<< recipe: knowledge
 ]
 filterwarnings = [
     # langsmith (pulled in by langchain-core) calls an asyncio function deprecated in 3.14

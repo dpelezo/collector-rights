@@ -1,4 +1,4 @@
 # Written by agent-launchpad. `agent-launchpad update` reads it to know which template
 # version this project came from, and bumps it after updating. Leave it in the repo.
-template = "0.2.1"
+template = "0.2.3"
 name = "collector-rights"

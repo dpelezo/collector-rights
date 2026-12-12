@@ -69,9 +69,9 @@ def test_the_checker_sees_every_kind_of_import(tmp_path: Path) -> None:
     (tmp_path / "app").mkdir()
     sample = tmp_path / "app" / "bad.py"
     sample.write_text(
-        "import knowledge.sources\nfrom knowledge import release\nfrom .agent import run\n"
+        "import knowledge.legal.sources\nfrom knowledge import release\nfrom .agent import run\n"
     )
     found = imports(sample, tmp_path)
-    assert "knowledge.sources" in found
+    assert "knowledge.legal.sources" in found
     assert "knowledge.release" in found
     assert "app.agent.run" in found

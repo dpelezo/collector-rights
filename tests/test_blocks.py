@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from knowledge import blocks as kb
-from knowledge.extract import Kind
+from knowledge.legal import blocks as kb
+from knowledge.legal.extract import Kind
 
 pytestmark = pytest.mark.unit
 
@@ -55,31 +55,13 @@ def test_a_guidance_block_has_no_citation() -> None:
     assert "cite" not in kb.render(b)
     assert "source_citations" not in kb.render(b)
     assert kb.parse(kb.render(b)).cite is None
-    assert kb.parse(kb.render(b)).kind is Kind.ACTION
+    assert kb.kind_of(kb.parse(kb.render(b))) is Kind.ACTION
 
 
 def test_file_names_come_from_ids_as_the_recipe_names_them() -> None:
     assert kb.file_stem("12cfr1006.14(b)(2)(i)(a):78b0f7") == "12cfr1006.14-b-2-i-a-78b0f7"
     assert kb.file_stem("comment6(b)(1)-1:aa") == "comment6-b-1--1-aa"  # ")" then "-"
     assert block("12cfr1006.14(a):413e19").filename == "12cfr1006.14-a-413e19.md"
-
-
-def test_corpus_order_is_the_order_of_the_old_file_names() -> None:
-    """Retrieval breaks ties by corpus order; every eval run used the old file-name order."""
-    assert kb.legacy_slug("12cfr1006.14(b)(2)(i)(a):78b0f7") == "12cfr1006.14-b-2-i-a--78b0f7"
-    rows = [
-        block("12cfr1006.6(b)(1):5fc219", topics=["communications"]).data(),
-        block("12cfr1006.18(a):000001", topics=["communications"]).data(),
-        block("12cfr1006.1(c)(1):15c461", topics=["definitions"]).data(),
-        block("12cfr1006.10(b)(2):abc123", topics=["communications"]).data(),
-    ]
-    ordered = [r["id"] for r in kb.corpus_order(rows)]
-    assert ordered == [
-        "12cfr1006.10(b)(2):abc123",
-        "12cfr1006.18(a):000001",
-        "12cfr1006.6(b)(1):5fc219",
-        "12cfr1006.1(c)(1):15c461",
-    ]
 
 
 def test_a_file_without_frontmatter_is_refused() -> None:
@@ -95,7 +77,7 @@ def test_approving_moves_stamps_and_appends_a_release(root: Path) -> None:
     assert len(kb.read_blocks(root / "published")) == 2
     (line,) = kb.load_releases(root / "releases.jsonl")
     assert (line.id, line.blocks, line.supersedes, line.pr) == ("r0001", 2, None, 21)
-    assert line.hash == kb.release_hash(kb.read_blocks(root / "published"))
+    assert line.hash == kb.release_hash([b.data() for b in kb.read_blocks(root / "published")])
 
     kb.approve("remedies", pr=22, date="2026-12-07", root=root)
     second = kb.load_releases(root / "releases.jsonl")[-1]
@@ -155,7 +137,12 @@ def test_a_rollback_line_points_current_at_an_earlier_release() -> None:
 def test_release_problems_catch_edits_gaps_and_unknown_rollbacks() -> None:
     b = block(approved={"by": "owner", "pr": 1, "date": "2026-12-06"})
     good = kb.Release(
-        id="r0001", hash=kb.release_hash([b]), blocks=1, supersedes=None, pr=1, date="2026-12-06"
+        id="r0001",
+        hash=kb.release_hash([b.data()]),
+        blocks=1,
+        supersedes=None,
+        pr=1,
+        date="2026-12-06",
     )
     assert kb.release_problems([good], [b]) == []
     edited = good.model_copy(update={"hash": "edited"})
@@ -275,10 +262,10 @@ def test_explains_round_trips_and_is_left_out_when_empty() -> None:
     linked = block(fields={"kind": "rule", "explains": ["15usc1692b(2):fff000"]})
     assert "explains" not in kb.render(plain)
     assert "explains" not in plain.data()["fields"]
-    assert linked.explains == ["15usc1692b(2):fff000"]
+    assert kb.explains_of(linked) == ["15usc1692b(2):fff000"]
     assert "  explains:\n  - 15usc1692b(2):fff000\n" in kb.render(linked)
     assert kb.parse(kb.render(linked)) == linked
-    assert kb.release_hash([plain]) != kb.release_hash([linked])
+    assert kb.release_hash([plain.data()]) != kb.release_hash([linked.data()])
 
 
 def test_the_hash_is_the_recipes() -> None:
@@ -289,7 +276,7 @@ def test_the_hash_is_the_recipes() -> None:
     import json as _json  # noqa: PLC0415
 
     body = _json.dumps(rows, sort_keys=True, ensure_ascii=False)
-    assert kb.release_hash([b]) == hashlib.sha256(body.encode()).hexdigest()
+    assert kb.release_hash([b.data()]) == hashlib.sha256(body.encode()).hexdigest()
     assert "fields" not in block(fields={}).data()
 
 

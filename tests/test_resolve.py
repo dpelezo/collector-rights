@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from knowledge import resolve as rs
-from knowledge.extract import Extracted, Kind, item_id
+from knowledge.legal import resolve as rs
+from knowledge.legal.extract import Extracted, Kind, item_id
 
 pytestmark = pytest.mark.unit
 

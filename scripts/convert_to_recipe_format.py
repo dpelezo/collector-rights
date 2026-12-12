@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     args = parser.parse_args(argv)
 
     sys.path.insert(0, str(root.parent))
-    from knowledge.blocks import (  # noqa: PLC0415 - the new format, after this checkout
+    from knowledge.legal.blocks import (  # noqa: PLC0415 - the new format, after this checkout
         Block,
         load_releases,
         next_release,

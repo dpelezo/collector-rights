@@ -29,18 +29,10 @@ from pathlib import Path
 from typing import Any
 
 from app.llm import BudgetExceededError, ChatClient
-from app.rights import MemoryGaps, Model, RightsAgent, Rule, rules_from_blocks
+from app.rights import MemoryGaps, Model, RightsAgent, Rule, load_release
 from evals.rights import Case, Reply, Route, Score, load_cases, score
 from evals.stats import rate
-from knowledge.blocks import (
-    PUBLISHED,
-    corpus_order,
-    current,
-    load_releases,
-    read_blocks,
-    release_hash,
-)
-from knowledge.passages import passages
+from knowledge.legal.passages import passages
 
 CHUNK = 600  # characters per raw chunk, about the length of three released rules
 ARMS = ("raw", "release")
@@ -67,19 +59,19 @@ def _chunk(passage: str, source: str, n: int, text: str) -> Rule:
     return Rule(id=f"{passage}#{n}", text=text, citation=None, sources=(source,))
 
 
-def release_rules() -> tuple[str, list[Rule]]:
-    """The published rules, checked against the current release line."""
-    blocks = read_blocks(PUBLISHED)
-    lines = load_releases()
-    release = current(lines)
-    line = next((r for r in lines if r.id == release), None)
-    if line is None or line.hash != release_hash(blocks):
-        raise SystemExit("knowledge/published doesn't match the current release line")
-    return release or "none", rules_from_blocks(corpus_order([b.data() for b in blocks]))
+async def release_rules() -> tuple[str, list[Rule]]:
+    """The current release, loaded and hash-checked by the recipe's reader, as Rules in
+    corpus order: what the agent itself loads."""
+    from app.knowledge import FileSource, ReleaseError  # noqa: PLC0415
+
+    try:
+        return await load_release(FileSource())
+    except (ReleaseError, LookupError) as error:
+        raise SystemExit(f"knowledge/: {error}") from error
 
 
-def rules_for(arm: str) -> tuple[str, list[Rule]]:
-    return ("raw-sources", raw_chunks()) if arm == "raw" else release_rules()
+async def rules_for(arm: str) -> tuple[str, list[Rule]]:
+    return ("raw-sources", raw_chunks()) if arm == "raw" else await release_rules()
 
 
 async def run_case(agent: RightsAgent, case: Case) -> tuple[Score, dict[str, Any]]:
@@ -97,7 +89,7 @@ async def run_case(agent: RightsAgent, case: Case) -> tuple[Score, dict[str, Any
 
 
 async def run(arm: str, model: Model, model_name: str, cases: list[Case]) -> dict[str, Any]:
-    release, rules = rules_for(arm)
+    release, rules = await rules_for(arm)
     gaps = MemoryGaps()
     agent = RightsAgent(model, rules, gaps, release)
     scores: list[dict[str, Any]] = []

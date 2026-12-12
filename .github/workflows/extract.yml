@@ -1,6 +1,6 @@
 name: extract knowledge
 
-# Paid: one model call per (topic, passage) in knowledge/topics.toml (#126). Runs only when
+# Paid: one model call per (topic, passage) in knowledge/legal/topics.toml (#126). Runs only when
 # started from the Actions tab, with a hard token budget. It never touches main: the items,
 # the run report and the recorded replies go to a new branch, extract/run-<run id>, and a
 # person opens a pull request from it. The recording lets anyone replay the run for free.
@@ -44,16 +44,16 @@ jobs:
           LLM_MODEL: ${{ inputs.model }}
           LLM_TOKEN_BUDGET: ${{ inputs.budget }}
           LLM_RECORDING: record
-          LLM_RECORDING_PATH: knowledge/extracted/recording.jsonl
+          LLM_RECORDING_PATH: knowledge/legal/extracted/recording.jsonl
           TOPICS: ${{ inputs.topics }}
         run: |
-          mkdir -p knowledge/extracted
-          rm -f knowledge/extracted/recording.jsonl
+          mkdir -p knowledge/legal/extracted
+          rm -f knowledge/legal/extracted/recording.jsonl
           args=()
           for topic in $TOPICS; do args+=(--topic "$topic"); done
-          uv run python -m knowledge.extract run --no-cache "${args[@]}"
+          uv run python -m knowledge.legal.extract run --no-cache "${args[@]}"
       - name: Re-check the saved items
-        run: uv run python -m knowledge.extract check
+        run: uv run python -m knowledge.legal.extract check
       - name: Push the results to their own branch, for review
         if: always()
         env:
@@ -64,6 +64,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --create "$branch"
-          git add knowledge/extracted/
+          git add knowledge/legal/extracted/
           git commit --message "knowledge: extraction run $RUN_ID"
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
