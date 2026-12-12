@@ -293,6 +293,14 @@ def test_the_hash_is_the_recipes() -> None:
     assert "fields" not in block(fields={}).data()
 
 
+def test_related_must_name_a_rule_that_exists(tmp_path: Path) -> None:
+    root = _repo_copy(tmp_path)
+    path = next(iter(sorted((root / "published").rglob("*.md"))))
+    b = kb.parse(path.read_text())
+    path.write_text(kb.render(b.model_copy(update={"related": [*b.related, "gone:000000"]})))
+    assert f"{b.id}: related gone:000000 doesn't exist" in kb.problems(root)
+
+
 def test_explains_must_name_a_published_legal_rule(tmp_path: Path) -> None:
     root = _repo_copy(tmp_path)
     path = next(iter(sorted((root / "published").rglob("cfpb-*.md"))))
