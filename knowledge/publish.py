@@ -92,7 +92,7 @@ def _insert(conn: psycopg.Connection[TupleRow], line: Release, blocks: list[Bloc
     conn.execute(
         "INSERT INTO knowledge_releases (id, hash, rules, supersedes, pr, released_on)"
         " VALUES (%s, %s, %s, %s, %s, %s)",
-        (line.id, line.hash, line.rules, line.supersedes, line.pr, line.on),
+        (line.id, line.hash, line.blocks, line.supersedes, line.pr, line.date),
     )
     with conn.cursor() as cur:
         cur.executemany(
@@ -104,7 +104,7 @@ def _insert(conn: psycopg.Connection[TupleRow], line: Release, blocks: list[Bloc
                     line.id,
                     b.id,
                     b.kind.value,
-                    b.citation,
+                    b.cite,
                     b.topics,
                     b.statement,
                     Jsonb(b.data()),
