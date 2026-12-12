@@ -354,6 +354,9 @@ def problems(root: Path = ROOT, resolved: Path = RESOLVED) -> list[str]:
         ]
         if block.approved is None:
             found.append(f"{block.id}: published without an approval")
+        found += [
+            f"{block.id}: related {r} doesn't exist" for r in block.related if r not in set(ids)
+        ]
         found += [f"{block.id}: {p}" for p in block_problems(block)]
     for path in (root / "published").rglob("*.md"):
         if path.name != parse(path.read_text()).filename:
