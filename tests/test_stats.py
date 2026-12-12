@@ -75,3 +75,24 @@ def test_compare_refuses_runs_over_different_cases(tmp_path: Path) -> None:
     same = tmp_path / "same.json"
     same.write_text(json.dumps(run("y", {"H01": False})))
     assert compare_main([str(a), str(same)]) == 0
+
+
+def test_compare_warns_when_the_runs_had_different_hosts() -> None:
+    scores = [{"case_id": "A", "passed": True}]
+
+    def run(hosts: object) -> dict[str, object]:
+        data: dict[str, object] = {"scores": scores}
+        if hosts is not None:
+            data["hosts"] = hosts
+        return data
+
+    def warned(before: object, after: object) -> bool:
+        text, _ = compare(run(before), run(after))
+        return "answered by" in text
+
+    assert warned({"CoreWeave": 2, "Together": 1}, {"CoreWeave": 3})
+    assert warned({"CoreWeave": 3}, {"Together": 3})
+    assert warned({"CoreWeave": 2, "Together": 1}, {"CoreWeave": 2, "Together": 1})
+    assert not warned({"CoreWeave": 3}, {"CoreWeave": 5})  # one pinned host
+    assert not warned(None, {"CoreWeave": 3})  # an older file without hosts
+    assert not warned({}, {})  # an endpoint that reports none
