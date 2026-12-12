@@ -103,6 +103,75 @@ def test_the_gate_scores_both_arms_on_the_same_cases(tmp_path: Path) -> None:
     assert raw["tokens"] == release["tokens"] == 20
 
 
+class HostedModel(ScriptedModel):
+    """A scripted client that counts hosts and cost the way `ChatClient` does."""
+
+    def __init__(self, hosts: list[str], *replies: Any) -> None:
+        super().__init__(*replies)
+        self._hosts = list(hosts)
+        self.providers: dict[str, int] = {}
+        self.cost = 0.0
+
+    async def complete(self, *args: Any, **kwargs: Any) -> Any:
+        reply = await super().complete(*args, **kwargs)
+        host = self._hosts.pop(0)
+        self.providers[host] = self.providers.get(host, 0) + 1
+        self.cost += 0.001
+        return reply
+
+
+def test_each_arm_records_the_hosts_that_answered_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = knowledge_root(tmp_path)
+    model = HostedModel(
+        ["CoreWeave", "Together", "CoreWeave", "CoreWeave"],
+        *answer("Needs care.", "care#1"),
+        *answer("Once a year.", "wax-yearly"),
+    )
+    arms = {"raw": RawSource(root), "release": FileSource(root)}
+    run = knowledge_gate.GateRun("tuning", 1, model)  # type: ignore[arg-type]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(knowledge_gate, "load_cases", only_case)
+        results = asyncio.run(knowledge_gate.gate(arms, knowledge_gate.store_evaluate, run))
+    # Per arm, not counted from the start of the gate.
+    assert results["raw"]["hosts"] == {"CoreWeave": 1, "Together": 1}
+    assert results["release"]["hosts"] == {"CoreWeave": 2}
+    assert results["raw"]["cost_usd"] == results["release"]["cost_usd"] == 0.002
+    out = capsys.readouterr().out
+    assert "knowledge: raw  hosts: CoreWeave 1, Together 1" in out
+    assert "knowledge: release  hosts: CoreWeave 2" in out
+
+
+def test_a_client_that_reports_no_hosts_records_none(tmp_path: Path) -> None:
+    root = knowledge_root(tmp_path)
+    model = ScriptedModel()
+    run = knowledge_gate.GateRun("tuning", 1, model)  # type: ignore[arg-type]
+    arms = {"raw": RawSource(root), "release": FileSource(root)}
+    results = asyncio.run(knowledge_gate.gate(arms, counted, run))
+    assert results["release"]["hosts"] == {}
+    assert results["release"]["cost_usd"] == 0.0
+    assert knowledge_gate.hosts_line({}) == "not reported"
+
+
+async def own_hosts(arm: str, release: Release, run: knowledge_gate.GateRun) -> dict[str, Any]:
+    """A project's evaluate that records hosts itself: the gate keeps its numbers."""
+    data = await counted(arm, release, run)
+    return {**data, "hosts": {"mine": 7}}
+
+
+def test_a_custom_evaluate_gets_hosts_unless_it_sets_them(tmp_path: Path) -> None:
+    root = knowledge_root(tmp_path)
+    model = HostedModel([])
+    model.providers = {"CoreWeave": 3}  # earlier calls, before the gate
+    run = knowledge_gate.GateRun("tuning", 1, model)  # type: ignore[arg-type]
+    arms = {"raw": RawSource(root), "release": FileSource(root)}
+    plain = asyncio.run(knowledge_gate.gate(arms, counted, run))
+    assert plain["release"]["hosts"] == {}  # no calls during the arm, so none counted
+    kept = asyncio.run(knowledge_gate.gate(arms, own_hosts, run))
+    assert kept["release"]["hosts"] == {"mine": 7}
+
+
 def test_an_arm_with_nothing_to_search_stops_before_any_model_call(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

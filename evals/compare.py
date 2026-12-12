@@ -14,7 +14,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from evals.stats import paired_p, rate
 
@@ -24,6 +24,31 @@ SIGNIFICANT = 0.05
 def load(path: Path) -> dict[str, Any]:
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return data
+
+
+def as_hosts(value: object) -> dict[str, int]:
+    """Calls per host from a run file or a client; anything else counts as none."""
+    if not isinstance(value, dict):
+        return {}
+    items = cast("dict[object, object]", value).items()
+    return {str(host): n for host, n in items if isinstance(n, int)}
+
+
+def host_warning(before_value: object, after_value: object) -> list[str]:
+    """A warning unless both runs were answered by the same single host.
+
+    Runs that don't record hosts (older files, endpoints that don't report them) get none.
+    """
+    before, after = as_hosts(before_value), as_hosts(after_value)
+    if not (before and after):
+        return []
+    if len(before) == 1 and before.keys() == after.keys():
+        return []
+    return [
+        f"warning: the runs were answered by {len(before)} and {len(after)} hosts "
+        f"({', '.join(sorted(before))} vs {', '.join(sorted(after))}), so some of the "
+        "difference may be the host; pin one with LLM_EXTRA_BODY to rule that out"
+    ]
 
 
 def compare(before: dict[str, Any], after: dict[str, Any]) -> tuple[str, bool]:
@@ -41,6 +66,7 @@ def compare(before: dict[str, Any], after: dict[str, Any]) -> tuple[str, bool]:
                 f"warning: the runs were {what} differently ({before.get(key)} vs "
                 f"{after.get(key)}), so some of the difference is the setup, not the agent"
             )
+    warnings.extend(host_warning(before.get("hosts"), after.get("hosts")))
     gained = sorted(c for c in old if new[c] and not old[c])
     lost = sorted(c for c in old if old[c] and not new[c])
     total = len(old)

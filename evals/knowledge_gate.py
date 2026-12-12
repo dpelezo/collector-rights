@@ -28,6 +28,13 @@ KNOWLEDGE_GATE_EVALUATE setting, which the workflow reads from a repository vari
 project that already cuts its sources its own way names its raw arm the same way:
 `--raw module:function`, or KNOWLEDGE_GATE_RAW. The release checks and the paired
 comparison stay the same.
+
+Each arm's results also say which hosts answered it (`hosts`) and what it cost
+(`cost_usd`), when the endpoint reports them, as OpenRouter does. Recording them costs
+nothing: they come back with the replies. If the arms were answered by different hosts,
+the comparison warns, because a host change alone can move a score. To pin one host, set
+LLM_EXTRA_BODY, e.g. {"provider": {"order": ["<host>"], "allow_fallbacks": false}}. That
+is your choice: a pinned host can cost more per token, and calls fail while it is down.
 """
 
 from __future__ import annotations
@@ -48,7 +55,7 @@ from app.knowledge import Fact, FileSource, KnowledgeRecipe, Release, ReleaseSou
 from app.llm import ChatClient
 from app.runtime import Runtime
 from app.store import load_store as load_app_store
-from evals.compare import compare
+from evals.compare import as_hosts, compare
 from evals.run import LiveAgent, evaluate_runs, every_run, flaky, known_citations, report_runs
 from evals.schema import SPLITS, load_cases, load_store
 from evals.stats import wilson
@@ -167,12 +174,47 @@ async def store_evaluate(arm: str, release: Release, run: GateRun) -> dict[str, 
     return payload(arm, run.split, run.runs, tokens, all_runs)
 
 
+def spent(client: ChatModel) -> tuple[dict[str, int], float]:
+    """The hosts that have answered this client so far, and its cost, where it counts them.
+
+    `ChatClient` does, from what OpenRouter reports on each reply. Another client, or an
+    endpoint that doesn't say, gives no hosts and no cost.
+    """
+    providers: object = getattr(client, "providers", None)
+    cost: object = getattr(client, "cost", 0.0)
+    return as_hosts(providers), float(cost) if isinstance(cost, int | float) else 0.0
+
+
+def hosts_line(hosts: Mapping[str, int]) -> str:
+    """`CoreWeave 39, Together 17`, most calls first; `not reported` when there are none."""
+    ranked = sorted(hosts.items(), key=lambda item: (-item[1], item[0]))
+    return ", ".join(f"{host} {n}" for host, n in ranked) or "not reported"
+
+
 async def gate(
     arms: Mapping[str, ReleaseSource], evaluate: Evaluate, run: GateRun
 ) -> dict[str, dict[str, Any]]:
-    """Every arm through the same `evaluate`, one after the other, with the same client."""
+    """Every arm through the same `evaluate`, one after the other, with the same client.
+
+    Each arm's payload also gets `hosts` (calls per host that answered it) and `cost_usd`,
+    counted for that arm alone, unless the project's own `evaluate` already set them.
+    """
     releases = await load_arms(arms)
-    return {arm: await evaluate(arm, release, run) for arm, release in releases.items()}
+    results: dict[str, dict[str, Any]] = {}
+    for arm, release in releases.items():
+        hosts_before, cost_before = spent(run.client)
+        data = await evaluate(arm, release, run)
+        hosts_after, cost_after = spent(run.client)
+        hosts = {
+            host: n - hosts_before.get(host, 0)
+            for host, n in hosts_after.items()
+            if n > hosts_before.get(host, 0)
+        }
+        data.setdefault("hosts", hosts)
+        data.setdefault("cost_usd", round(cost_after - cost_before, 6))
+        print(f"knowledge: {arm}  hosts: {hosts_line(data['hosts'])}")
+        results[arm] = data
+    return results
 
 
 def load_raw(spec: str) -> ReleaseSource:
