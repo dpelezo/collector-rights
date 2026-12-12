@@ -1,0 +1,8 @@
+knowledge: raw  release: raw-sources  runs: 1  {'tuning': '6/19 (31.6%, 95% CI 15.4%-54.0%)', 'heldout': '6/18 (33.3%, 95% CI 16.3%-56.3%)'}
+knowledge: release  release: r0013  runs: 1  {'tuning': '11/19 (57.9%, 95% CI 36.3%-76.9%)', 'heldout': '7/18 (38.9%, 95% CI 20.3%-61.4%)'}
+before: rights agent, raw (z-ai/glm-5.2)  12/37 (32.4%, 95% CI 19.6%-48.5%)
+after:  rights agent, release (z-ai/glm-5.2)  18/37 (48.6%, 95% CI 33.4%-64.1%)
+fixed:  9  H04, H05, H09, T01, T09, T10, T11, T12, T18
+broken: 3  H02, H18, T14
+paired test on the 12 changed cases: p = 0.146
+the difference could be noise: more cases or more runs are needed
