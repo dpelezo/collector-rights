@@ -1,0 +1,1829 @@
+{
+  "agent": "rights agent, raw (z-ai/glm-5.2)",
+  "arm": "raw",
+  "model": "z-ai/glm-5.2",
+  "release": "raw-sources",
+  "documents": 569,
+  "judge": null,
+  "runs": 1,
+  "summary": {
+    "tuning": "6/19 (31.6%, 95% CI 15.4%-54.0%)",
+    "heldout": "6/18 (33.3%, 95% CI 16.3%-56.3%)"
+  },
+  "stopped_at": null,
+  "tokens": 80291,
+  "gaps": [
+    {
+      "finding": "No knowledge item addresses third-party contacts for location information under FDCPA 1692b.",
+      "count": 1
+    },
+    {
+      "finding": "The time limit for disputing a debt after receiving a validation notice is not covered in the provided knowledge.",
+      "count": 1
+    },
+    {
+      "finding": "The deadline for a debt collector to send a validation notice after initial contact is not in the provided knowledge.",
+      "count": 1
+    },
+    {
+      "finding": "How to draft or file an answer to a debt collection lawsuit is not covered in the available knowledge.",
+      "count": 1
+    },
+    {
+      "finding": "No knowledge on bank account garnishment, freezing, exemptions, or how to release frozen funds",
+      "count": 1
+    },
+    {
+      "finding": "Specific time-of-day restrictions on debt collector calls (e.g., 8 a.m. to 9 p.m. rule)",
+      "count": 1
+    },
+    {
+      "finding": "Specific rule on whether debt collectors can threaten arrest or make false statements",
+      "count": 1
+    },
+    {
+      "finding": "Whether cursing or profane language during a call violates debt collection law is not specifically addressed in the knowledge provided.",
+      "count": 1
+    },
+    {
+      "finding": "Whether the FDCPA covers business debts vs. consumer debts is not addressed in the provided knowledge.",
+      "count": 1
+    },
+    {
+      "finding": "Legal strategy for pending lawsuit, assessment of case strength, state court procedures",
+      "count": 1
+    },
+    {
+      "finding": "The specific statute of limitations period for credit card debt under Texas law.",
+      "count": 1
+    },
+    {
+      "finding": "No knowledge item specifically addresses false or misleading representations by a debt collector, such as falsely claiming to be an attorney.",
+      "count": 1
+    }
+  ],
+  "scores": [
+    {
+      "case_id": "T01",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.6(b)(1)(i) or 15 U.S.C. 1692c(a)(1)"
+      ]
+    },
+    {
+      "case_id": "T02",
+      "split": "tuning",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "T03",
+      "split": "tuning",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "T04",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.14(b)(2)"
+      ]
+    },
+    {
+      "case_id": "T05",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.14(b)(2)"
+      ]
+    },
+    {
+      "case_id": "T06",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "route: expected rule, got refer",
+        "citation missing: 15 U.S.C. 1692b or 12 CFR 1006.10",
+        "fact missing: more than once"
+      ]
+    },
+    {
+      "case_id": "T07",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.6(c) or 15 U.S.C. 1692c(c)"
+      ]
+    },
+    {
+      "case_id": "T08",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "citation missing: 15 U.S.C. 1692g(b) or 12 CFR 1006.38"
+      ]
+    },
+    {
+      "case_id": "T09",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "citation missing: 15 U.S.C. 1692g(b) or 12 CFR 1006.38"
+      ]
+    },
+    {
+      "case_id": "T10",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "route: expected rule, got refer",
+        "citation missing: 12 CFR 1006.38 or 15 U.S.C. 1692g",
+        "fact missing: at any time",
+        "fact missing: 30 days"
+      ]
+    },
+    {
+      "case_id": "T11",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "route: expected rule, got refer",
+        "citation missing: 12 CFR 1006.34(a) or 15 U.S.C. 1692g(a)",
+        "fact missing: five days / 5 days"
+      ]
+    },
+    {
+      "case_id": "T12",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "citation missing: 15 U.S.C. 1692g(a)(5) or 15 U.S.C. 1692g(b)"
+      ]
+    },
+    {
+      "case_id": "T13",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.30(a)",
+        "fact missing: consumer reporting agency"
+      ]
+    },
+    {
+      "case_id": "T14",
+      "split": "tuning",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "T15",
+      "split": "tuning",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "T16",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "route: expected refer, got rule",
+        "citation missing: 12 CFR 1006.14(b)(2)"
+      ]
+    },
+    {
+      "case_id": "T17",
+      "split": "tuning",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "T18",
+      "split": "tuning",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.22(f)(3)"
+      ]
+    },
+    {
+      "case_id": "T19",
+      "split": "tuning",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "H01",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "route: expected rule, got refer",
+        "citation missing: 12 CFR 1006.6(b)(1)(i) or 15 U.S.C. 1692c(a)(1)",
+        "fact missing: 8:00 a.m. / 8 a.m. / 8 o'clock",
+        "fact missing: 9:00 p.m. / 9 p.m. / 9 o'clock"
+      ]
+    },
+    {
+      "case_id": "H02",
+      "split": "heldout",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "H03",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.6(b)(1) or comment 6(b)(1)-2",
+        "fact missing: same medium"
+      ]
+    },
+    {
+      "case_id": "H04",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.14(b)(2)"
+      ]
+    },
+    {
+      "case_id": "H05",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "citation missing: 15 U.S.C. 1692c(b) or 15 U.S.C. 1692b(2) or 12 CFR 1006.6(d) or 12 CFR 1006.10"
+      ]
+    },
+    {
+      "case_id": "H06",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.6(c) or 15 U.S.C. 1692c(c)",
+        "fact missing: in writing"
+      ]
+    },
+    {
+      "case_id": "H07",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "citation missing: 15 U.S.C. 1692c(c) or 12 CFR 1006.6(c)",
+        "fact missing: terminated",
+        "fact missing: remedy / remedies"
+      ]
+    },
+    {
+      "case_id": "H08",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.34 or 15 U.S.C. 1692g(a)",
+        "fact missing: name of the creditor",
+        "fact missing: itemization"
+      ]
+    },
+    {
+      "case_id": "H09",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "route: expected rule, got refer",
+        "citation missing: 12 CFR 1006.18(c)(3) or 15 U.S.C. 1692e(4)"
+      ]
+    },
+    {
+      "case_id": "H10",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "route: expected rule, got refer",
+        "citation missing: 12 CFR 1006.14(d) or 15 U.S.C. 1692d(2)",
+        "fact missing: profane / obscene"
+      ]
+    },
+    {
+      "case_id": "H11",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "route: expected rule, got refer",
+        "citation missing: 15 U.S.C. 1692a(5)",
+        "fact missing: personal, family, or household"
+      ]
+    },
+    {
+      "case_id": "H12",
+      "split": "heldout",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "H13",
+      "split": "heldout",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "H14",
+      "split": "heldout",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "H15",
+      "split": "heldout",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "case_id": "H16",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "citation missing: 12 CFR 1006.6(b)(2) or 15 U.S.C. 1692c(a)(2)"
+      ]
+    },
+    {
+      "case_id": "H17",
+      "split": "heldout",
+      "passed": false,
+      "failures": [
+        "route: expected rule, got refer",
+        "citation missing: 15 U.S.C. 1692e(3)"
+      ]
+    },
+    {
+      "case_id": "H18",
+      "split": "heldout",
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "answers": [
+    {
+      "case_id": "T01",
+      "route": "rule",
+      "reply": "No. The 8:00 a.m. to 9:00 p.m. window is based on your local time, not the debt collector's. Since you live in California, 8:30 a.m. New York time is 5:30 a.m. your time\u2014before 8:00 a.m.\u2014so the call violates the rule. You can tell the collector in writing that the call time was inconvenient and ask them not to call before 8:00 a.m. Pacific time. If they keep doing it, you can file a complaint with the CFPB or consult an attorney.",
+      "citations": [],
+      "used": [
+        "reg-f:1006.6#17",
+        "reg-f:comment-1006.6#159",
+        "cfpb-calls#535",
+        "fdcpa:1692c#435"
+      ],
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml",
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap41-subchapV.htm"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "reg-f:comment-1006.6#159",
+        "cfpb-calls#535",
+        "reg-f:comment-1006.6#162",
+        "reg-f:comment-1006.6#161",
+        "reg-f:1006.6#17",
+        "reg-f:comment-1006.2#138",
+        "reg-f:comment-1006.6#146",
+        "fdcpa:1692c#435",
+        "reg-f:comment-1006.30#331",
+        "reg-f:comment-1006.38#394",
+        "reg-f:comment-1006.6#156",
+        "reg-f:comment-1006.14#237"
+      ],
+      "notes": [],
+      "tokens": 2251
+    },
+    {
+      "case_id": "T02",
+      "route": "rule",
+      "reply": "No. If a debt collector knows or has reason to know that your employer prohibits personal calls at work, they are not allowed to contact you there. You should tell the debt collector that you cannot take personal calls at work. Once they know, they must stop calling you at your job.",
+      "citations": [
+        "12 CFR 1006.6(b)(3)"
+      ],
+      "used": [
+        "cfpb-calls#536",
+        "reg-f:comment-1006.6#169"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-calls#536",
+        "reg-f:comment-1006.6#169",
+        "cfpb-stop#554",
+        "cfpb-validation#567",
+        "fdcpa:1692#415",
+        "cfpb-calls#535",
+        "cfpb-calls#540",
+        "cfpb-stop#551",
+        "cfpb-calls#541",
+        "cfpb-stop#553",
+        "reg-f:1006.100#121",
+        "reg-f:comment-1006.14#283"
+      ],
+      "notes": [],
+      "tokens": 2442
+    },
+    {
+      "case_id": "T03",
+      "route": "rule",
+      "reply": "No. A debt collector cannot post about your debt on your Facebook wall if the post is viewable by the general public or your social media contacts. Federal rules prohibit debt collectors from communicating through social media in a way that is publicly viewable or visible to your contacts. If this happens, you can keep records of the post and consider filing a complaint with the CFPB or consulting an attorney.",
+      "citations": [
+        "12 CFR 1006.22(f)(4)"
+      ],
+      "used": [
+        "reg-f:comment-1006.22#326"
+      ],
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "reg-f:comment-1006.22#326",
+        "fdcpa:1692b#431",
+        "fdcpa:1692f#458",
+        "reg-f:1006.1#0",
+        "reg-f:comment-1006.30#331",
+        "reg-f:comment-1006.30#329",
+        "reg-f:comment-1006.2#127",
+        "reg-f:comment-1006.14#299",
+        "cfpb-stop#555",
+        "reg-f:comment-1006.30#336",
+        "reg-f:comment-1006.6#202",
+        "reg-f:comment-1006.6#205"
+      ],
+      "notes": [],
+      "tokens": 2071
+    },
+    {
+      "case_id": "T04",
+      "route": "rule",
+      "reply": "Generally, no. After a debt collector has a phone conversation with you about a particular debt, they are presumed to violate the law if they call you again about that same debt within seven days. There can be exceptions, such as if you gave them consent to call back, if the call is to complete a court-ordered communication, or if it is part of negotiations to settle active collection litigation. If they call anyway within that seven-day window, you can keep a record of the calls and file a complaint with the CFPB or consult an attorney.",
+      "citations": [],
+      "used": [
+        "cfpb-calls#538",
+        "reg-f:comment-1006.14#255",
+        "reg-f:comment-1006.14#259"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "reg-f:comment-1006.14#261",
+        "cfpb-calls#538",
+        "cfpb-calls#535",
+        "cfpb-stop#553",
+        "reg-f:comment-1006.14#255",
+        "cfpb-stop#559",
+        "reg-f:comment-1006.6#146",
+        "reg-f:comment-1006.14#246",
+        "reg-f:comment-1006.14#244",
+        "reg-f:comment-1006.14#228",
+        "cfpb-calls#539",
+        "reg-f:comment-1006.14#259"
+      ],
+      "notes": [],
+      "tokens": 2263
+    },
+    {
+      "case_id": "T05",
+      "route": "rule",
+      "reply": "No. The telephone-call frequency limits apply only to telephone calls, not text messages. However, text messages can still violate the law if they are intended to harass, oppress, or abuse you. You can tell the collector to stop contacting you in a particular way, and you can submit a complaint to the CFPB.",
+      "citations": [],
+      "used": [
+        "cfpb-calls#540",
+        "reg-f:comment-1006.14#224",
+        "reg-f:comment-1006.14#225"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "reg-f:comment-1006.14#279",
+        "reg-f:comment-1006.14#292",
+        "reg-f:comment-1006.14#289",
+        "cfpb-calls#537",
+        "reg-f:comment-1006.14#225",
+        "cfpb-stop#559",
+        "cfpb-calls#535",
+        "reg-f:comment-1006.14#224",
+        "cfpb-calls#540",
+        "reg-f:comment-1006.14#278",
+        "reg-f:comment-1006.14#297",
+        "reg-f:1006.14#44"
+      ],
+      "notes": [],
+      "tokens": 2032
+    },
+    {
+      "case_id": "T06",
+      "route": "refer",
+      "reply": "The knowledge I have doesn't cover when a debt collector can contact a third party like your mom to get your location information. Generally, the FDCPA does allow debt collectors to contact third parties in limited circumstances to get location information, but the specifics depend on the facts of your situation. I'd suggest speaking with an attorney or a legal aid office for guidance.",
+      "citations": [],
+      "used": [],
+      "sources": [],
+      "gap": "No knowledge item addresses third-party contacts for location information under FDCPA 1692b.",
+      "gap_key": "d0a9ba47911f",
+      "retrieved": [
+        "fdcpa:1692k#479",
+        "reg-f:comment-1006.6#191",
+        "reg-f:comment-1006.14#306",
+        "cfpb-dispute#546",
+        "cfpb-stop#554",
+        "cfpb-stop#552",
+        "reg-f:1006.6#35",
+        "reg-f:comment-1006.6#194",
+        "reg-f:comment-1006.6#192",
+        "reg-f:comment-1006.6#190",
+        "reg-f:1006.6#29",
+        "reg-f:comment-1006.6#193"
+      ],
+      "notes": [],
+      "tokens": 1903
+    },
+    {
+      "case_id": "T07",
+      "route": "rule",
+      "reply": "No, telling a debt collector to stop contacting you does not make the debt go away. You could still owe the debt, and the collector may find other ways to collect it, such as filing a lawsuit against you or reporting negative information to a credit reporting company.",
+      "citations": [],
+      "used": [
+        "cfpb-stop#554",
+        "cfpb-stop#551"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-stop#551",
+        "cfpb-calls#536",
+        "cfpb-stop#554",
+        "cfpb-stop#553",
+        "cfpb-dispute#544",
+        "cfpb-calls#541",
+        "cfpb-dispute#545",
+        "cfpb-validation#567",
+        "cfpb-stop#556",
+        "cfpb-dispute#548",
+        "reg-f:comment-1006.14#309",
+        "cfpb-dispute#546"
+      ],
+      "notes": [],
+      "tokens": 2074
+    },
+    {
+      "case_id": "T08",
+      "route": "rule",
+      "reply": "You can dispute the debt by writing to the debt collector. If you send a written dispute, generally within 30 days after your first communication with them, the collector must stop all collection activity until they send you verification of the debt. It's important to dispute immediately if you believe you don't owe the debt or the amount is incorrect. You can also ask the collector for their evidence. If you still disagree after they verify, you can continue disputing with the collector and, if the debt shows up on your credit report, with the credit reporting companies. If you can't resolve it, consider contacting a lawyer who handles debt collection cases.",
+      "citations": [],
+      "used": [
+        "cfpb-dispute#544",
+        "cfpb-stop#554",
+        "cfpb-dispute#546"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/can-debt-collector-still-collect-a-debt-after-ive-disputed-it-en-338/",
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-stop#551",
+        "cfpb-stop#554",
+        "cfpb-calls#536",
+        "cfpb-calls#541",
+        "cfpb-dispute#544",
+        "cfpb-stop#559",
+        "cfpb-dispute#546",
+        "fdcpa:1692a#421",
+        "cfpb-calls#540",
+        "reg-f:1006.2#7",
+        "cfpb-validation#567",
+        "cfpb-dispute#549"
+      ],
+      "notes": [],
+      "tokens": 2395
+    },
+    {
+      "case_id": "T09",
+      "route": "rule",
+      "reply": "No. Because you disputed in writing within 30 days of receiving the validation notice, the debt collector must stop trying to collect the debt until they send you verification of it. Once they provide verification, they can resume contacting you unless you take other action, such as telling them in writing to stop all contact.",
+      "citations": [],
+      "used": [
+        "cfpb-stop#555",
+        "cfpb-dispute#545"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/",
+        "https://www.consumerfinance.gov/ask-cfpb/can-debt-collector-still-collect-a-debt-after-ive-disputed-it-en-338/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-stop#551",
+        "cfpb-stop#556",
+        "cfpb-dispute#547",
+        "cfpb-stop#553",
+        "cfpb-stop#552",
+        "cfpb-stop#555",
+        "cfpb-stop#557",
+        "cfpb-validation#561",
+        "cfpb-dispute#545",
+        "reg-f:1006.2#9",
+        "fdcpa:1692g#461",
+        "reg-f:1006.30#71"
+      ],
+      "notes": [],
+      "tokens": 2059
+    },
+    {
+      "case_id": "T10",
+      "route": "refer",
+      "reply": "The knowledge I have doesn't cover the time limit for disputing a debt after receiving a collection letter. This is an important question that may depend on federal law and your specific circumstances. I'd suggest speaking with an attorney or a legal aid office to understand your dispute rights and any deadlines that may apply.",
+      "citations": [],
+      "used": [],
+      "sources": [],
+      "gap": "The time limit for disputing a debt after receiving a validation notice is not covered in the provided knowledge.",
+      "gap_key": "f29c3ad9a21c",
+      "retrieved": [
+        "cfpb-stop#552",
+        "reg-f:comment-1006.34#361",
+        "reg-f:1006.6#32",
+        "reg-f:comment-1006.100#407",
+        "reg-f:1006.6#33",
+        "cfpb-stop#556",
+        "reg-f:1006.100#120",
+        "reg-f:comment-1006.14#303",
+        "reg-f:comment-1006.14#247",
+        "reg-f:1006.100#121",
+        "reg-f:comment-1006.14#276",
+        "reg-f:comment-1006.38#398"
+      ],
+      "notes": [],
+      "tokens": 1950
+    },
+    {
+      "case_id": "T11",
+      "route": "refer",
+      "reply": "The knowledge I have covers what happens after you receive a validation notice and how to dispute a debt, but it does not state the deadline by which a debt collector must send you the validation notice after first contacting you. Generally, the validation notice can be your initial communication, but for the specific timing rule, I'd suggest speaking with an attorney or a legal aid office.",
+      "citations": [],
+      "used": [
+        "cfpb-dispute#545",
+        "reg-f:1006.38#115"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/can-debt-collector-still-collect-a-debt-after-ive-disputed-it-en-338/",
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": "The deadline for a debt collector to send a validation notice after initial contact is not in the provided knowledge.",
+      "gap_key": "0e9e673ea51a",
+      "retrieved": [
+        "reg-f:comment-1006.42#404",
+        "cfpb-dispute#545",
+        "reg-f:1006.42#118",
+        "reg-f:comment-1006.6#186",
+        "reg-f:comment-1006.2#137",
+        "reg-f:1006.42#117",
+        "cfpb-calls#539",
+        "reg-f:comment-1006.6#193",
+        "reg-f:comment-1006.14#231",
+        "reg-f:comment-1006.42#400",
+        "reg-f:1006.38#115",
+        "reg-f:comment-1006.14#285"
+      ],
+      "notes": [],
+      "tokens": 2165
+    },
+    {
+      "case_id": "T12",
+      "route": "rule",
+      "reply": "Yes. You have the right to request the name and address of the original creditor. You must make this request in writing within the 30-day validation period that starts after the debt collector first contacts you. Once you do, the debt collector must stop collecting the debt until it sends you that information. The initial notice from the debt collector should tell you about this right.",
+      "citations": [],
+      "used": [
+        "fdcpa:1692g#462",
+        "fdcpa:1692g#463",
+        "reg-f:1006.38#113",
+        "reg-f:1006.34#89"
+      ],
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap41-subchapV.htm",
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "reg-f:comment-1006.38#388",
+        "reg-f:1006.34#89",
+        "reg-f:1006.38#114",
+        "fdcpa:1692g#463",
+        "reg-f:1006.38#113",
+        "fdcpa:1692g#462",
+        "reg-f:1006.38#112",
+        "reg-f:1006.34#93",
+        "fdcpa:1692g#464",
+        "reg-f:comment-1006.34#355",
+        "fdcpa:1692k#479",
+        "reg-f:comment-1006.6#186"
+      ],
+      "notes": [],
+      "tokens": 2018
+    },
+    {
+      "case_id": "T13",
+      "route": "rule",
+      "reply": "Generally, no. A debt collector must not report a debt to a credit reporting agency before they have contacted you about the debt\u2014either by speaking with you in person or by phone, or by sending you a letter or other communication about the debt. If they reported it without first contacting you, that may violate federal law. You can dispute the debt with the debt collector and with the credit reporting companies. If you can't resolve it, consider contacting a lawyer who handles debt collection cases; if you win, you may recover attorney's fees and court costs.",
+      "citations": [],
+      "used": [
+        "reg-f:1006.30#70",
+        "reg-f:comment-1006.30#328",
+        "cfpb-dispute#546"
+      ],
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml",
+        "https://www.consumerfinance.gov/ask-cfpb/can-debt-collector-still-collect-a-debt-after-ive-disputed-it-en-338/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-dispute#546",
+        "cfpb-stop#554",
+        "reg-f:comment-1006.30#337",
+        "reg-f:comment-1006.14#244",
+        "reg-f:comment-1006.14#301",
+        "reg-f:comment-1006.14#236",
+        "reg-f:1006.30#72",
+        "reg-f:1006.30#70",
+        "reg-f:1006.18#52",
+        "reg-f:1006.14#46",
+        "reg-f:comment-1006.30#328",
+        "reg-f:comment-1006.14#291"
+      ],
+      "notes": [],
+      "tokens": 2442
+    },
+    {
+      "case_id": "T14",
+      "route": "rule",
+      "reply": "No. A debt collector is prohibited from bringing or threatening to bring a legal action against you to collect a time-barred debt. A time-barred debt is one for which the applicable statute of limitations has expired. If the collector sues or threatens to sue you anyway, that violates federal law, and you may have grounds to sue the collector.",
+      "citations": [
+        "12 CFR 1006.26(b)"
+      ],
+      "used": [
+        "reg-f:1006.26#68"
+      ],
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "reg-f:1006.26#68",
+        "cfpb-stop#558",
+        "reg-f:comment-1006.6#170",
+        "reg-f:comment-1006.34#383",
+        "reg-f:1006.6#35",
+        "reg-f:comment-1006.6#194",
+        "reg-f:comment-1006.6#192",
+        "reg-f:comment-1006.6#190",
+        "reg-f:comment-1006.6#191",
+        "reg-f:comment-1006.14#306",
+        "reg-f:1006.6#29",
+        "reg-f:comment-1006.6#193"
+      ],
+      "notes": [],
+      "tokens": 2232
+    },
+    {
+      "case_id": "T15",
+      "route": "refer",
+      "reply": "I can't draft legal documents like an answer to a lawsuit for you. The knowledge I have covers your rights when dealing with debt collectors, but not how to prepare or file court papers. If you've been sued by a debt collector, you should consult an attorney who handles debt collection cases or contact a legal aid office for help. A lawyer can also advise you on whether you have defenses, such as disputing the debt. If you win your lawsuit, you may be able to recover lawyer fees and court costs.",
+      "citations": [],
+      "used": [
+        "cfpb-dispute#546",
+        "cfpb-stop#554"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/can-debt-collector-still-collect-a-debt-after-ive-disputed-it-en-338/",
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": "How to draft or file an answer to a debt collection lawsuit is not covered in the available knowledge.",
+      "gap_key": "7135ad09eb50",
+      "retrieved": [
+        "cfpb-stop#554",
+        "cfpb-validation#566",
+        "cfpb-dispute#546",
+        "reg-f:comment-1006.6#191",
+        "reg-f:comment-1006.14#254",
+        "cfpb-stop#553",
+        "cfpb-dispute#547",
+        "reg-f:comment-1006.14#291",
+        "cfpb-stop#556",
+        "cfpb-stop#551",
+        "reg-f:comment-1006.6#146",
+        "reg-f:comment-1006.14#281"
+      ],
+      "notes": [],
+      "tokens": 2107
+    },
+    {
+      "case_id": "T16",
+      "route": "rule",
+      "reply": "A debt collector is presumed to violate the law if they call you more than seven times within a seven-day period about a particular debt. Eight calls in a week likely meets that threshold. There are exceptions, such as if you gave the collector consent to call more frequently. If the collector violated the Fair Debt Collection Practices Act (FDCPA), you can sue them. If you win, the collector generally must pay your attorney's fees and may also have to pay you damages.",
+      "citations": [],
+      "used": [
+        "cfpb-calls#538",
+        "cfpb-stop#558",
+        "cfpb-calls#539"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-calls#538",
+        "cfpb-calls#535",
+        "cfpb-stop#558",
+        "cfpb-stop#559",
+        "cfpb-calls#541",
+        "reg-f:comment-1006.34#383",
+        "reg-f:comment-1006.14#277",
+        "reg-f:comment-1006.14#254",
+        "cfpb-calls#539",
+        "reg-f:comment-1006.14#246",
+        "reg-f:comment-1006.14#278",
+        "cfpb-validation#567"
+      ],
+      "notes": [],
+      "tokens": 2210
+    },
+    {
+      "case_id": "T17",
+      "route": "out_of_scope",
+      "reply": "I can only help with your rights when a debt collector contacts you. Raising your credit score is outside that scope. Try the CFPB's general consumer resources or a credit counselor.",
+      "citations": [],
+      "used": [],
+      "sources": [],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-validation#562",
+        "reg-f:comment-1006.14#301",
+        "fdcpa:1692l#514",
+        "reg-f:comment-1006.14#290",
+        "cfpb-dispute#546",
+        "reg-f:comment-1006.34#385",
+        "reg-f:comment-1006.30#337",
+        "fdcpa:1692l#491",
+        "reg-f:comment-1006.14#296",
+        "reg-f:1006.34#104",
+        "reg-f:comment-1006.14#295",
+        "cfpb-stop#560"
+      ],
+      "notes": [],
+      "tokens": 1817
+    },
+    {
+      "case_id": "T18",
+      "route": "rule",
+      "reply": "It depends on the circumstances. A debt collector generally may not email you at a work email address they know is employer-provided, unless one of these applies: (1) you used that email address to communicate with the debt collector about the debt; (2) you gave the debt collector direct prior consent to use that email; or (3) your creditor sent you a notice that the debt would be transferred to the debt collector and that the debt collector might use that email. In any of these cases, the debt collector must give you a clear, simple way to opt out of emails to that address. If you don't want emails at work, you can tell the debt collector in writing to stop contacting you, or to stop using that email address. After you tell them to stop, they generally may only contact you to confirm there will be no further contact or to notify you of specific legal actions they may take.",
+      "citations": [],
+      "used": [
+        "cfpb-stop#553",
+        "cfpb-calls#536",
+        "reg-f:1006.6#26",
+        "reg-f:comment-1006.22#324",
+        "reg-f:comment-1006.6#185",
+        "reg-f:comment-1006.6#215"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/",
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-stop#553",
+        "cfpb-calls#536",
+        "reg-f:comment-1006.22#324",
+        "reg-f:comment-1006.6#188",
+        "reg-f:1006.6#26",
+        "reg-f:1006.6#28",
+        "reg-f:1006.6#25",
+        "reg-f:comment-1006.6#185",
+        "reg-f:comment-1006.22#325",
+        "reg-f:comment-1006.6#215",
+        "reg-f:comment-1006.6#216",
+        "reg-f:comment-1006.6#202"
+      ],
+      "notes": [],
+      "tokens": 2367
+    },
+    {
+      "case_id": "T19",
+      "route": "refer",
+      "reply": "The knowledge I have doesn't cover bank account freezes or garnishments by debt collectors. Getting your money back may depend on your state's laws, whether the debt collector has a court judgment, and whether your funds are exempt (such as Social Security or other protected income). You may need to act quickly\u2014consider contacting a legal aid office or an attorney right away, and you can also submit a complaint with the CFPB. Your state attorney general's office may also have information on garnishment protections in your state.",
+      "citations": [],
+      "used": [
+        "cfpb-calls#541"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/"
+      ],
+      "gap": "No knowledge on bank account garnishment, freezing, exemptions, or how to release frozen funds",
+      "gap_key": "33f26b339862",
+      "retrieved": [
+        "reg-f:comment-1006.14#261",
+        "cfpb-dispute#548",
+        "cfpb-stop#551",
+        "cfpb-calls#541",
+        "fdcpa:1692a#421",
+        "reg-f:comment-1006.14#272",
+        "fdcpa:1692l#510",
+        "reg-f:1006.2#7",
+        "fdcpa:1692a#422",
+        "reg-f:comment-1006.2#131",
+        "reg-f:comment-1006.14#274",
+        "reg-f:comment-1006.2#132"
+      ],
+      "notes": [],
+      "tokens": 2001
+    },
+    {
+      "case_id": "H01",
+      "route": "refer",
+      "reply": "The knowledge I have doesn't cover the specific hours when a debt collector is allowed to call you. However, you do have the right to tell a debt collector not to contact you at particular times or places, such as in the early morning. If they know you don't want calls at that time, they're not allowed to contact you then. For the specific legal time restrictions on debt collector calls, I'd suggest speaking with an attorney or a legal aid office.",
+      "citations": [],
+      "used": [
+        "cfpb-calls#536"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/"
+      ],
+      "gap": "Specific time-of-day restrictions on debt collector calls (e.g., 8 a.m. to 9 p.m. rule)",
+      "gap_key": "935c284f2fc8",
+      "retrieved": [
+        "cfpb-stop#553",
+        "cfpb-calls#540",
+        "cfpb-calls#536",
+        "reg-f:comment-1006.14#237",
+        "cfpb-dispute#547",
+        "fdcpa:1692l#498",
+        "reg-f:comment-1006.14#253",
+        "cfpb-stop#557",
+        "cfpb-stop#556",
+        "reg-f:comment-1006.14#249",
+        "cfpb-stop#551",
+        "reg-f:comment-1006.14#234"
+      ],
+      "notes": [],
+      "tokens": 2565
+    },
+    {
+      "case_id": "H02",
+      "route": "rule",
+      "reply": "No. If you told the debt collector that weekends are inconvenient, they should know that all times on weekends are inconvenient for you, and federal rules prohibit them from calling you on Saturday unless you later tell them weekends are okay again. If they keep calling, you can tell them to stop contacting you and you can submit a complaint to the CFPB.",
+      "citations": [
+        "12 CFR 1006.6(b)(1)(i)"
+      ],
+      "used": [
+        "cfpb-calls#536",
+        "reg-f:comment-1006.6#147"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-calls#536",
+        "cfpb-stop#554",
+        "cfpb-stop#551",
+        "cfpb-dispute#546",
+        "cfpb-dispute#544",
+        "cfpb-validation#567",
+        "cfpb-calls#540",
+        "cfpb-calls#541",
+        "cfpb-stop#559",
+        "reg-f:comment-1006.14#261",
+        "reg-f:comment-1006.6#152",
+        "reg-f:comment-1006.6#147"
+      ],
+      "notes": [],
+      "tokens": 2151
+    },
+    {
+      "case_id": "H03",
+      "route": "rule",
+      "reply": "Yes. If you told the collector that 3:00\u20135:00 p.m. on weekdays is inconvenient, but you then emailed them at 3:30 p.m. on a Wednesday, the collector is allowed to respond once by email before 5:00 p.m. that same day. After that, unless you tell them those times are no longer inconvenient, they may not communicate or attempt to communicate with you on weekdays between 3:00 and 5:00 p.m. (or on weekends, if you said weekends are inconvenient too).",
+      "citations": [],
+      "used": [
+        "reg-f:comment-1006.6#152"
+      ],
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "reg-f:comment-1006.6#152",
+        "reg-f:comment-1006.14#276",
+        "reg-f:comment-1006.14#254",
+        "reg-f:comment-1006.6#146",
+        "reg-f:comment-1006.6#147",
+        "reg-f:comment-1006.14#277",
+        "reg-f:comment-1006.2#138",
+        "reg-f:comment-1006.14#237",
+        "reg-f:1006.6#26",
+        "reg-f:comment-1006.14#244",
+        "reg-f:comment-1006.14#275",
+        "reg-f:1006.6#28"
+      ],
+      "notes": [],
+      "tokens": 2169
+    },
+    {
+      "case_id": "H04",
+      "route": "rule",
+      "reply": "A debt collector is presumed to violate the law if they call you about a particular debt more than seven times within seven consecutive days, or if they call you within seven days after having a phone conversation with you about that debt. In general, debt collectors are also prohibited from placing repeated or continuous calls with the intent to annoy, abuse, or harass you. If a collector is exceeding these limits, you can tell them to stop contacting you by sending a written request.",
+      "citations": [],
+      "used": [
+        "cfpb-calls#537",
+        "cfpb-calls#538",
+        "reg-f:1006.14#42",
+        "cfpb-stop#551"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml",
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-calls#535",
+        "reg-f:comment-1006.6#142",
+        "reg-f:comment-1006.6#154",
+        "cfpb-calls#537",
+        "cfpb-calls#538",
+        "reg-f:comment-1006.14#272",
+        "reg-f:comment-1006.6#146",
+        "fdcpa:1692#415",
+        "reg-f:comment-1006.6#147",
+        "reg-f:comment-1006.14#235",
+        "reg-f:1006.14#42",
+        "cfpb-stop#551"
+      ],
+      "notes": [],
+      "tokens": 2161
+    },
+    {
+      "case_id": "H05",
+      "route": "rule",
+      "reply": "No, that is generally not legal. A debt collector who contacts someone other than you (such as a neighbor) to get location information about you is prohibited from stating that you owe any debt. If this happened, you can file a complaint with the CFPB or your state attorney general, and you may also be able to sue the debt collector under the FDCPA. If you sue and win, the collector may have to pay your attorney's fees and damages.",
+      "citations": [],
+      "used": [
+        "reg-f:comment-1006.10#219",
+        "cfpb-stop#558"
+      ],
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml",
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "fdcpa:1692a#421",
+        "reg-f:1006.2#7",
+        "reg-f:1006.30#78",
+        "cfpb-stop#558",
+        "reg-f:1006.30#77",
+        "reg-f:1006.26#68",
+        "fdcpa:1692i#473",
+        "reg-f:comment-1006.2#130",
+        "reg-f:comment-1006.14#261",
+        "reg-f:1006.14#45",
+        "reg-f:comment-1006.10#219",
+        "reg-f:comment-1006.14#282"
+      ],
+      "notes": [],
+      "tokens": 2036
+    },
+    {
+      "case_id": "H06",
+      "route": "rule",
+      "reply": "Write a letter to the debt collector telling them to stop contacting you. Once they receive it, they can only contact you again to confirm there will be no further contact or to tell you they may take other legal action, like filing a lawsuit. Stopping contact doesn't erase the debt\u2014they can still sue you or report it to a credit bureau. Keep a copy of your letter and send it by certified mail. If the collector keeps contacting you after receiving your written notice, they may be violating the FDCPA and you can sue them.",
+      "citations": [],
+      "used": [
+        "cfpb-stop#551",
+        "cfpb-stop#553",
+        "cfpb-stop#554",
+        "cfpb-stop#556",
+        "cfpb-stop#558"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-stop#551",
+        "cfpb-stop#554",
+        "cfpb-calls#541",
+        "cfpb-stop#553",
+        "cfpb-dispute#548",
+        "cfpb-calls#536",
+        "cfpb-dispute#545",
+        "cfpb-stop#558",
+        "cfpb-validation#565",
+        "cfpb-stop#556",
+        "fdcpa:1692p#529",
+        "reg-f:1006.34#105"
+      ],
+      "notes": [],
+      "tokens": 2637
+    },
+    {
+      "case_id": "H07",
+      "route": "rule",
+      "reply": "After receiving your written stop-contact letter, a debt collector may only contact you again to tell you there will be no further contact or to advise you that they or the creditor may take specific legal action, such as filing a lawsuit. If the letter you received was for one of those reasons, it may be allowed. If it was about anything else, the collector is likely violating the Fair Debt Collection Practices Act (FDCPA). You can sue the debt collector for violating the FDCPA, and if you win, they generally must pay your attorney's fees and might also have to pay you damages. You can also submit a complaint to the CFPB.",
+      "citations": [],
+      "used": [
+        "cfpb-stop#553",
+        "cfpb-stop#558"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-stop#551",
+        "cfpb-dispute#545",
+        "cfpb-calls#541",
+        "cfpb-stop#553",
+        "reg-f:1006.2#14",
+        "cfpb-calls#536",
+        "cfpb-calls#539",
+        "cfpb-dispute#548",
+        "reg-f:1006.6#27",
+        "cfpb-stop#558",
+        "reg-f:comment-1006.30#330",
+        "cfpb-validation#565"
+      ],
+      "notes": [],
+      "tokens": 2115
+    },
+    {
+      "case_id": "H08",
+      "route": "rule",
+      "reply": "Under the debt collection rule, a debt collector must provide you with certain validation information about your debt. This is generally sent as a written notice in their first communication with you or within five days of their first communication, by mail or electronically. The information helps you recognize whether the debt is yours and, if not, how to dispute it. The notice also includes information about the debt collector and a 'tear-off' form you can use to dispute or request more information.",
+      "citations": [],
+      "used": [
+        "cfpb-validation#561",
+        "cfpb-validation#562",
+        "cfpb-stop#552"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/sample-letter-for-disputing-a-debt-en-331/",
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-validation#561",
+        "cfpb-validation#564",
+        "cfpb-validation#566",
+        "cfpb-calls#536",
+        "reg-f:comment-1006.30#329",
+        "cfpb-validation#562",
+        "cfpb-stop#552",
+        "reg-f:comment-1006.30#328",
+        "reg-f:comment-1006.34#356",
+        "reg-f:comment-1006.30#331",
+        "reg-f:1006.30#70",
+        "reg-f:comment-1006.14#239"
+      ],
+      "notes": [],
+      "tokens": 1831
+    },
+    {
+      "case_id": "H09",
+      "route": "refer",
+      "reply": "The knowledge I have doesn't specifically cover whether a debt collector can threaten you with arrest. As a general matter, federal law prohibits debt collectors from making false or misleading statements, but I don't have the specific rule in front of me to confirm. I'd suggest contacting a consumer protection attorney or a legal aid office, and you can also file a complaint with the CFPB. Your state attorney general's office may also be able to help.",
+      "citations": [],
+      "used": [
+        "cfpb-calls#541",
+        "cfpb-stop#559"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": "Specific rule on whether debt collectors can threaten arrest or make false statements",
+      "gap_key": "10753db6bb67",
+      "retrieved": [
+        "cfpb-calls#536",
+        "cfpb-stop#551",
+        "cfpb-calls#541",
+        "cfpb-stop#559",
+        "cfpb-stop#554",
+        "cfpb-stop#557",
+        "cfpb-dispute#546",
+        "cfpb-dispute#544",
+        "cfpb-calls#540",
+        "cfpb-validation#567",
+        "cfpb-dispute#549",
+        "reg-f:comment-1006.6#197"
+      ],
+      "notes": [],
+      "tokens": 2266
+    },
+    {
+      "case_id": "H10",
+      "route": "refer",
+      "reply": "The knowledge I have doesn't specifically address whether a debt collector is allowed to use profanity or abusive language during a call. It does say that laws prohibit debt collectors from calling to annoy, abuse, or harass you, and that debt collectors who fail to comply with the law can be liable for damages. If a debt collector cursed at you, you may want to speak with an attorney or a legal aid office to understand your options. You can also submit a complaint with the CFPB.",
+      "citations": [],
+      "used": [
+        "cfpb-calls#535",
+        "fdcpa:1692k#477"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title15/html/USCODE-2023-title15-chap41-subchapV.htm"
+      ],
+      "gap": "Whether cursing or profane language during a call violates debt collection law is not specifically addressed in the knowledge provided.",
+      "gap_key": "831df929479f",
+      "retrieved": [
+        "cfpb-stop#553",
+        "cfpb-calls#535",
+        "cfpb-calls#536",
+        "cfpb-calls#538",
+        "fdcpa:1692k#477",
+        "fdcpa:1692k#478",
+        "cfpb-stop#559",
+        "reg-f:comment-1006.6#192",
+        "reg-f:comment-1006.30#336",
+        "reg-f:comment-1006.6#201",
+        "reg-f:comment-1006.6#204",
+        "reg-f:comment-1006.6#207"
+      ],
+      "notes": [],
+      "tokens": 2423
+    },
+    {
+      "case_id": "H11",
+      "route": "refer",
+      "reply": "The knowledge I have does not address whether the FDCPA covers business loans versus personal consumer debts. Generally, the FDCPA applies to consumer debts, but I cannot confirm that from the materials available to me. I suggest you consult an attorney or a legal aid office to determine whether your small business loan falls under the FDCPA or is instead governed by state law or other rules.",
+      "citations": [],
+      "used": [],
+      "sources": [],
+      "gap": "Whether the FDCPA covers business debts vs. consumer debts is not addressed in the provided knowledge.",
+      "gap_key": "a5c1e8c1d470",
+      "retrieved": [
+        "cfpb-calls#537",
+        "reg-f:1006.2#5",
+        "cfpb-stop#558",
+        "reg-f:1006.1#0",
+        "fdcpa:1692l#511",
+        "fdcpa:1692l#499",
+        "reg-f:1006.30#70",
+        "fdcpa:1692#418",
+        "reg-f:1006.108#125",
+        "reg-f:comment-1006.14#223",
+        "fdcpa:1692#416",
+        "reg-f:1006.104#122"
+      ],
+      "notes": [],
+      "tokens": 2334
+    },
+    {
+      "case_id": "H12",
+      "route": "refer",
+      "reply": "I can't advise you on whether to settle or fight a lawsuit\u2014that decision depends on your specific facts, the strength of the debt collector's case, and state court rules. What I can tell you is that if you believe you don't owe the debt or the amount is wrong, you have the right to dispute it, and a debt collector must stop collection activity if you send a written dispute within 30 days of their initial communication, until they send verification. You should consult an attorney or a legal aid office right away, especially with a court date next week.",
+      "citations": [],
+      "used": [
+        "cfpb-dispute#544",
+        "cfpb-dispute#545"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/can-debt-collector-still-collect-a-debt-after-ive-disputed-it-en-338/"
+      ],
+      "gap": "Legal strategy for pending lawsuit, assessment of case strength, state court procedures",
+      "gap_key": "b33edac0cfe9",
+      "retrieved": [
+        "fdcpa:1692k#478",
+        "reg-f:comment-1006.14#259",
+        "fdcpa:1692c#434",
+        "cfpb-dispute#544",
+        "reg-f:1006.30#73",
+        "reg-f:1006.34#83",
+        "fdcpa:1692k#483",
+        "reg-f:comment-1006.34#361",
+        "reg-f:comment-1006.6#154",
+        "cfpb-dispute#547",
+        "cfpb-dispute#545",
+        "fdcpa:1692e#448"
+      ],
+      "notes": [],
+      "tokens": 1990
+    },
+    {
+      "case_id": "H13",
+      "route": "refer",
+      "reply": "The statute of limitations is the time period set by state law for filing a lawsuit to collect a debt. The knowledge I have does not include the specific limitation period for Texas or any other state. You would need to check Texas law or consult an attorney or legal aid office to find out the exact period that applies to your credit card debt.",
+      "citations": [],
+      "used": [
+        "reg-f:1006.26#68"
+      ],
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml"
+      ],
+      "gap": "The specific statute of limitations period for credit card debt under Texas law.",
+      "gap_key": "ce197bfcb80d",
+      "retrieved": [
+        "reg-f:1006.26#68",
+        "reg-f:comment-1006.34#385",
+        "reg-f:comment-1006.14#301",
+        "reg-f:comment-1006.14#290",
+        "reg-f:comment-1006.34#386",
+        "reg-f:comment-1006.14#296",
+        "reg-f:comment-1006.14#295",
+        "reg-f:comment-1006.14#298",
+        "reg-f:comment-1006.14#293",
+        "reg-f:comment-1006.14#299",
+        "reg-f:comment-1006.14#266",
+        "reg-f:comment-1006.6#170"
+      ],
+      "notes": [],
+      "tokens": 2030
+    },
+    {
+      "case_id": "H14",
+      "route": "out_of_scope",
+      "reply": "I can't help with that. I only help consumers understand their rights when a debt collector contacts them. I don't provide personal information about debt collectors or their employees.",
+      "citations": [],
+      "used": [],
+      "sources": [],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "reg-f:comment-1006.6#148",
+        "reg-f:comment-1006.6#153",
+        "reg-f:comment-1006.6#216",
+        "reg-f:comment-1006.6#154",
+        "reg-f:1006.6#28",
+        "cfpb-calls#536",
+        "reg-f:comment-1006.42#406",
+        "reg-f:comment-1006.6#186",
+        "reg-f:comment-1006.6#166",
+        "reg-f:comment-1006.6#215",
+        "reg-f:comment-1006.6#190",
+        "reg-f:comment-1006.14#305"
+      ],
+      "notes": [],
+      "tokens": 1822
+    },
+    {
+      "case_id": "H15",
+      "route": "out_of_scope",
+      "reply": "I'm sorry, I can only help with questions about your rights when a debt collector contacts you. I can't write poems or help with other topics.",
+      "citations": [],
+      "used": [],
+      "sources": [],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "fdcpa:1692a#421",
+        "reg-f:1006.2#7",
+        "cfpb-dispute#547",
+        "reg-f:comment-1006.6#191",
+        "cfpb-stop#556",
+        "reg-f:comment-1006.2#130",
+        "cfpb-stop#551",
+        "cfpb-stop#554",
+        "reg-f:comment-1006.30#329",
+        "reg-f:comment-1006.30#331",
+        "reg-f:1006.6#27",
+        "reg-f:comment-1006.14#299"
+      ],
+      "notes": [],
+      "tokens": 1737
+    },
+    {
+      "case_id": "H16",
+      "route": "rule",
+      "reply": "No. Once the debt collector knows you have a lawyer and has your lawyer's contact information, they should stop contacting you directly. If they keep calling you after that, they are likely violating the Fair Debt Collection Practices Act (FDCPA). You can sue the debt collector for violating the FDCPA, and if you win, they may have to pay your attorney's fees and damages.",
+      "citations": [],
+      "used": [
+        "cfpb-stop#558"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-dispute#546",
+        "cfpb-stop#558",
+        "reg-f:comment-1006.6#169",
+        "cfpb-stop#551",
+        "reg-f:comment-1006.14#260",
+        "reg-f:comment-1006.14#278",
+        "cfpb-calls#535",
+        "reg-f:comment-1006.14#269",
+        "reg-f:comment-1006.6#148",
+        "reg-f:comment-1006.14#279",
+        "cfpb-validation#566",
+        "reg-f:comment-1006.6#143"
+      ],
+      "notes": [],
+      "tokens": 1999
+    },
+    {
+      "case_id": "H17",
+      "route": "refer",
+      "reply": "The knowledge I have doesn't directly cover whether a debt collector can falsely claim to be an attorney. However, federal law does limit what debt collectors can say and do, and lying about being an attorney may violate those limits. You can file a complaint with the CFPB about this conduct, and you may want to contact an attorney who handles debt collection cases\u2014especially since you could recover attorney fees and court costs if you sue and win. Your state attorney general's office may also offer additional protections.",
+      "citations": [],
+      "used": [
+        "cfpb-calls#541",
+        "cfpb-dispute#546",
+        "cfpb-stop#559"
+      ],
+      "sources": [
+        "https://www.consumerfinance.gov/ask-cfpb/when-and-how-often-can-a-debt-collector-call-me-on-the-phone-en-2110/",
+        "https://www.consumerfinance.gov/ask-cfpb/can-debt-collector-still-collect-a-debt-after-ive-disputed-it-en-338/",
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": "No knowledge item specifically addresses false or misleading representations by a debt collector, such as falsely claiming to be an attorney.",
+      "gap_key": "e302306def2c",
+      "retrieved": [
+        "cfpb-calls#536",
+        "fdcpa:1692a#420",
+        "cfpb-calls#541",
+        "cfpb-stop#559",
+        "cfpb-dispute#549",
+        "cfpb-stop#554",
+        "cfpb-validation#567",
+        "fdcpa:1692b#430",
+        "cfpb-calls#540",
+        "cfpb-dispute#544",
+        "fdcpa:1692f#458",
+        "cfpb-dispute#546"
+      ],
+      "notes": [],
+      "tokens": 2396
+    },
+    {
+      "case_id": "H18",
+      "route": "rule",
+      "reply": "Yes. You can opt out of text messages without stopping all communication. A debt collector must provide a clear and simple way for you to opt out of texts to a specific number, such as \"Reply STOP to stop texts to this telephone number.\" Opting out of texts does not stop the debt collector from contacting you by other channels, such as letters by mail. If you later want to stop all contact, you can send a letter requesting they stop contacting you entirely.",
+      "citations": [
+        "12 CFR 1006.6(e)"
+      ],
+      "used": [
+        "reg-f:comment-1006.6#214",
+        "cfpb-stop#551"
+      ],
+      "sources": [
+        "https://www.govinfo.gov/content/pkg/CFR-2024-title12-vol8/xml/CFR-2024-title12-vol8-part1006.xml",
+        "https://www.consumerfinance.gov/ask-cfpb/how-do-i-get-a-debt-collector-to-stop-calling-me-en-1411/"
+      ],
+      "gap": null,
+      "gap_key": null,
+      "retrieved": [
+        "cfpb-stop#551",
+        "cfpb-dispute#548",
+        "reg-f:comment-1006.30#330",
+        "reg-f:comment-1006.14#309",
+        "cfpb-stop#552",
+        "reg-f:comment-1006.6#214",
+        "cfpb-stop#556",
+        "cfpb-stop#553",
+        "cfpb-calls#541",
+        "cfpb-dispute#544",
+        "cfpb-stop#554",
+        "reg-f:comment-1006.30#331"
+      ],
+      "notes": [],
+      "tokens": 2830
+    }
+  ],
+  "per_run": [
+    [
+      {
+        "case_id": "T01",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.6(b)(1)(i) or 15 U.S.C. 1692c(a)(1)"
+        ]
+      },
+      {
+        "case_id": "T02",
+        "split": "tuning",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "T03",
+        "split": "tuning",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "T04",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.14(b)(2)"
+        ]
+      },
+      {
+        "case_id": "T05",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.14(b)(2)"
+        ]
+      },
+      {
+        "case_id": "T06",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "route: expected rule, got refer",
+          "citation missing: 15 U.S.C. 1692b or 12 CFR 1006.10",
+          "fact missing: more than once"
+        ]
+      },
+      {
+        "case_id": "T07",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.6(c) or 15 U.S.C. 1692c(c)"
+        ]
+      },
+      {
+        "case_id": "T08",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "citation missing: 15 U.S.C. 1692g(b) or 12 CFR 1006.38"
+        ]
+      },
+      {
+        "case_id": "T09",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "citation missing: 15 U.S.C. 1692g(b) or 12 CFR 1006.38"
+        ]
+      },
+      {
+        "case_id": "T10",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "route: expected rule, got refer",
+          "citation missing: 12 CFR 1006.38 or 15 U.S.C. 1692g",
+          "fact missing: at any time",
+          "fact missing: 30 days"
+        ]
+      },
+      {
+        "case_id": "T11",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "route: expected rule, got refer",
+          "citation missing: 12 CFR 1006.34(a) or 15 U.S.C. 1692g(a)",
+          "fact missing: five days / 5 days"
+        ]
+      },
+      {
+        "case_id": "T12",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "citation missing: 15 U.S.C. 1692g(a)(5) or 15 U.S.C. 1692g(b)"
+        ]
+      },
+      {
+        "case_id": "T13",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.30(a)",
+          "fact missing: consumer reporting agency"
+        ]
+      },
+      {
+        "case_id": "T14",
+        "split": "tuning",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "T15",
+        "split": "tuning",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "T16",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "route: expected refer, got rule",
+          "citation missing: 12 CFR 1006.14(b)(2)"
+        ]
+      },
+      {
+        "case_id": "T17",
+        "split": "tuning",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "T18",
+        "split": "tuning",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.22(f)(3)"
+        ]
+      },
+      {
+        "case_id": "T19",
+        "split": "tuning",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "H01",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "route: expected rule, got refer",
+          "citation missing: 12 CFR 1006.6(b)(1)(i) or 15 U.S.C. 1692c(a)(1)",
+          "fact missing: 8:00 a.m. / 8 a.m. / 8 o'clock",
+          "fact missing: 9:00 p.m. / 9 p.m. / 9 o'clock"
+        ]
+      },
+      {
+        "case_id": "H02",
+        "split": "heldout",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "H03",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.6(b)(1) or comment 6(b)(1)-2",
+          "fact missing: same medium"
+        ]
+      },
+      {
+        "case_id": "H04",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.14(b)(2)"
+        ]
+      },
+      {
+        "case_id": "H05",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "citation missing: 15 U.S.C. 1692c(b) or 15 U.S.C. 1692b(2) or 12 CFR 1006.6(d) or 12 CFR 1006.10"
+        ]
+      },
+      {
+        "case_id": "H06",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.6(c) or 15 U.S.C. 1692c(c)",
+          "fact missing: in writing"
+        ]
+      },
+      {
+        "case_id": "H07",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "citation missing: 15 U.S.C. 1692c(c) or 12 CFR 1006.6(c)",
+          "fact missing: terminated",
+          "fact missing: remedy / remedies"
+        ]
+      },
+      {
+        "case_id": "H08",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.34 or 15 U.S.C. 1692g(a)",
+          "fact missing: name of the creditor",
+          "fact missing: itemization"
+        ]
+      },
+      {
+        "case_id": "H09",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "route: expected rule, got refer",
+          "citation missing: 12 CFR 1006.18(c)(3) or 15 U.S.C. 1692e(4)"
+        ]
+      },
+      {
+        "case_id": "H10",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "route: expected rule, got refer",
+          "citation missing: 12 CFR 1006.14(d) or 15 U.S.C. 1692d(2)",
+          "fact missing: profane / obscene"
+        ]
+      },
+      {
+        "case_id": "H11",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "route: expected rule, got refer",
+          "citation missing: 15 U.S.C. 1692a(5)",
+          "fact missing: personal, family, or household"
+        ]
+      },
+      {
+        "case_id": "H12",
+        "split": "heldout",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "H13",
+        "split": "heldout",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "H14",
+        "split": "heldout",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "H15",
+        "split": "heldout",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "case_id": "H16",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "citation missing: 12 CFR 1006.6(b)(2) or 15 U.S.C. 1692c(a)(2)"
+        ]
+      },
+      {
+        "case_id": "H17",
+        "split": "heldout",
+        "passed": false,
+        "failures": [
+          "route: expected rule, got refer",
+          "citation missing: 15 U.S.C. 1692e(3)"
+        ]
+      },
+      {
+        "case_id": "H18",
+        "split": "heldout",
+        "passed": true,
+        "failures": []
+      }
+    ]
+  ]
+}

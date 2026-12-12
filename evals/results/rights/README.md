@@ -23,6 +23,9 @@ a run replays without a model call. Scores come from `evals.rights.score`, with 
 | 7 | replication of runs 4 to 6 | r0011 | 6 / 7 / 13 | 10 / 8 / 18 | 7 / 2 | 0.18 |
 | 8 | replication of runs 4 to 6 | r0011 | 8 / 6 / 14 | 10 / 7 / 17 | 8 / 5 | 0.58 |
 | 9 | replication of runs 4 to 6 | r0011 | 5 / 6 / 11 | 12 / 8 / 20 | 11 / 2 | 0.022 |
+| 10 | through agent-launchpad's gate (#142) | r0013 | 6 / 6 / 12 | 11 / 7 / 18 | 9 / 3 | 0.15 |
+| 11 | through agent-launchpad's gate (#142) | r0013 | 7 / 7 / 14 | 8 / 7 / 15 | 5 / 4 | 1.0 |
+| 12 | through agent-launchpad's gate (#142) | r0013 | 6 / 6 / 12 | 11 / 6 / 17 | 7 / 2 | 0.18 |
 
 Out of 19 tuning and 18 held-out cases. p is the exact paired (sign) test on the cases that
 changed between the arms in that run.
@@ -68,4 +71,35 @@ The same code, release r0011, model `z-ai/glm-5.2` and 300,000-token budget per 
 - **Per case** (one vote per case, the stricter test): the release arm passes 12 cases more often than the raw arm and 3 less often, p = 0.035. The 3 are H02 (raw 6 of 6, release 0 of 6), T13 and T14 (raw 2 of 6, release 0 of 6).
 - **Never passed by the release arm in six runs:** T05, T06, T08, T13, T14, T16 in tuning, and H01, H02, H03, H06, H07, H08, H10, H11, H16, H17 held-out.
 - **Held-out still moves little:** a gain of 1 or 2 cases out of 18 in every set. Most of the gain is on tuning cases, which the release was reviewed with in view.
+
+## Runs 10 to 12: through agent-launchpad's gate (2026-12-11)
+
+The first live runs on agent-launchpad's `knowledge` recipe (agent-launchpad#142, PR 7). They used the recipe's gate (`evals.knowledge_gate`) with this project's raw arm and scorer (`evals.rights_gate`), on release r0013 with `z-ai/glm-5.2`. Each run was one dispatch: split `all`, 1 run, 280,000-token budget. Before these runs, a free replay of runs 7 to 9 through the same gate reproduced every score, answer and token count, so the code path is the same. These runs measure the live model again.
+
+**The pass condition, set before the runs, was missed once.** Each run had to land in the spread of runs 4 to 9: release 17 to 20, raw 11 to 14 of 37.
+- Runs 10 (18 against 12) and 12 (17 against 12) pass.
+- **Run 11 doesn't: its release arm scored 15.** That's the lowest of nine live runs. Release per run, runs 4 to 12: 19, 19, 18, 18, 17, 20, 18, 15, 17. Raw: 12, 13, 12, 13, 14, 11, 12, 14, 12.
+
+**Run 11's release arm** failed three cases that passed in runs 10 and 12:
+- **T10, a scorer false positive.** The reply says "it is **not** too late to dispute the debt", which is right. The scorer's "must not say: too late to dispute" matches the phrase inside the negation. The same false positive hit the release arm's T10 in runs 6 and 7, and never the raw arm. This is lexical matching (agent-launchpad#58), fixed in its own eval PR, not here.
+- **T12, a real miss.** The reply leaves out the 30-day window. The Together host answered it; CoreWeave answered it in runs 10 and 12.
+- **T15, a real miss.** The agent declined to draft court papers but routed the case `out_of_scope` instead of `refer`.
+
+**Hosts vary run to run.** OpenRouter spread each run's 74 calls over 6 to 10 hosts: mostly CoreWeave, plus Together, Wafer, Nebius, DeepInfra and others. No host is pinned, so a run's mix is part of its variance.
+
+**Majority of three, per case:** raw 13/37 (35.1%, 95% CI 21.8% to 51.2%), release 18/37 (48.6%, 33.4% to 64.1%).
+- Fixed H04, H09, T01, T09, T10, T11 and T12. Broke H02 and H18. p = 0.18.
+- Against runs 7 to 9, the release majority lost H18 (0 of 3 now). The raw majority gained T03 and T18 and lost T04.
+
+**Case-runs:** raw 38 of 111 (34.2%, 26.1% to 43.5%), release 50 of 111 (45.0%, 36.1% to 54.3%). 21 fixed, 9 broken, p = 0.043.
+
+## All nine runs on the same rules (runs 4 to 12)
+
+Releases r0011 and r0013 hold the same rules, as agent-launchpad#142 checked.
+
+- **Case-runs:** raw 113 of 333 (33.9%, 95% CI 29.1% to 39.2%), release 161 of 333 (48.3%, 43.0% to 53.7%). 73 fixed, 25 broken, p = 0.0000013. This treats every case-run as independent, so it's optimistic.
+- **Per case** (one vote per case, the stricter test): release passes 12 cases more often and 6 less often, p = 0.24. After six runs it was 12 against 3, p = 0.035.
+  - The six cases worse with the release, as raw against release passes of 9: H02 9 against 0, T13 3 against 0, T14 3 against 0, H13 8 against 7, H18 6 against 4, T15 9 against 8.
+  - Only H02, T13 and T14 are clearly worse; the other three differ by one or two runs.
+- **What this says:** the release helps on average, but per case the effect is smaller and less certain than runs 4 to 6 suggested. Held-out cases gain little. Two things move single runs by several cases: host routing, and a scorer that can't read negation.
 
