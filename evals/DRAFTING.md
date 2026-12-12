@@ -17,6 +17,7 @@ Writing cases is the step teams skip. Here a coding agent (Claude Code, Codex, p
 
 - `draft_id` (`D01`, `D02`, …), `source` (`interview`, `failure` or `ticket`), `input` (message, email, today), `note` (why the case exists).
 - `expected`: route, order id, facts (a list of acceptable spellings where wording varies), policy citations, and `must_not` texts. Use only orders, emails and policy ids that are in `data/store.json`.
+  - A `must_not` text is a plain substring check: it fails the reply wherever the words appear, even inside a denial. To catch a wrong **claim**, write it the way a wrong reply would state it ("it's too late to return"), never as a fragment that a correct denial contains ("too late to return" is inside "it's not too late to return"). To keep something from being shared at all (another customer's order, its status), a bare word is right, because a denial would leak it too ("not delivered").
 - `second_expected`: the expected outcome written **independently**, from the input, the store and the policies only, without looking at `expected`. Use a fresh subagent or a fresh context for it when you can. If the two disagree, the case is ambiguous: say so, don't reconcile them yourself.
 - `reference`: a reply a good agent would give, as the agent returns it (route, reply, order id, citations, the `lookup_order` call). The scorer must pass it.
 - `wrong`: a plausible wrong reply (the wrong route, a missed fact, a promise it can't keep). The scorer must fail it.

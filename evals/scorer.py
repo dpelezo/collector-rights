@@ -2,6 +2,10 @@
 
 A case passes only if every check passes. Each failed check records a reason, so a
 miss can be explained without rerunning anything.
+
+Facts and `must_not` texts are plain substring checks on the reply (case and spacing
+ignored), so a `must_not` text also matches inside a denial: write it as the wrong claim
+a reply would make, not a fragment of a correct answer (evals/DRAFTING.md).
 """
 
 from __future__ import annotations
