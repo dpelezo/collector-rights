@@ -103,3 +103,25 @@ Releases r0011 and r0013 hold the same rules, as agent-launchpad#142 checked.
   - Only H02, T13 and T14 are clearly worse; the other three differ by one or two runs.
 - **What this says:** the release helps on average, but per case the effect is smaller and less certain than runs 4 to 6 suggested. Held-out cases gain little. Two things move single runs by several cases: host routing, and a scorer that can't read negation.
 
+
+## Re-scored after the T07 and T10 case fix (2026-12-11)
+
+Eval cases only: T07 and T10, both in the tuning split. Their `must_not` phrases matched inside correct denials. T10 banned "too late to dispute", which a correct "it is **not** too late to dispute" contains. T07 banned "you no longer owe", which a correct "does **not** mean you no longer owe" contains. The phrases now name the wrong claim the way a reply would state it (agent-launchpad#150, plan comment). T07's "still owe" fact miss is a lexical fact problem, left to agent-launchpad#58.
+
+**Every stored reply was re-scored, at no cost.**
+- **Check:** scored with the old cases, all 24 answer files (runs 1 to 12, both arms) reproduce their stored scores exactly.
+- **What changed:** with the new cases, three replies change from fail to pass. All three are T10 on the release arm, in runs 6, 7 and 11, and raw failed T10 in each of those runs.
+- **No new failures:** nothing anywhere starts failing.
+- **Other T07 and T10 replies:** they lose their `must not say` failure, but still fail on a missing citation or the "still owe" fact.
+
+| Run | Release before | Release re-scored |
+|---|---|---|
+| 6 | 18/37 | 19/37 |
+| 7 | 18/37 | 19/37 |
+| 11 | 15/37 | 16/37 (43.2%, 95% CI 28.7% to 59.1%; fixed 6, broken 4, p = 0.75) |
+
+**Runs 10 to 12 re-scored:** release 51/111 (45.9%, 37.0% to 55.2%). 22 fixed, 9 broken, p = 0.029.
+
+**All nine runs (4 to 12) re-scored:** release 164/333 (49.2%, 43.9% to 54.6%). 76 fixed, 25 broken.
+
+**The history table keeps the numbers each run reported.** Run 11 still misses its pre-set band (17 to 20) after the re-score, so agent-launchpad#142's verdict and caveat stand. A pass condition isn't re-judged with a scorer changed afterwards.
