@@ -125,3 +125,21 @@ Eval cases only: T07 and T10, both in the tuning split. Their `must_not` phrases
 **All nine runs (4 to 12) re-scored:** release 164/333 (49.2%, 43.9% to 54.6%). 76 fixed, 25 broken.
 
 **The history table keeps the numbers each run reported.** Run 11 still misses its pre-set band (17 to 20) after the re-score, so agent-launchpad#142's verdict and caveat stand. A pass condition isn't re-judged with a scorer changed afterwards.
+
+## What the agent is shown, before any model call (`evals.retrieval`, 2026-12-11)
+
+`uv run python -m evals.retrieval --split all` runs every case through the agent's own retrieval (BM25, top 12) and checks two things, with no model call and no cost:
+- whether an expected citation is among the shown rules, checked the scorer's way;
+- whether an expected fact's text is among the shown rules.
+
+A miss means the rule was never shown, so the reply can't be blamed on the model.
+
+| Arm | Tuning: citations shown | Tuning: facts shown | Held-out: citations shown | Held-out: facts shown |
+|---|---|---|---|---|
+| release r0013 | 13/16 (81.2%, 95% CI 57.0% to 93.4%) | 20/26 (76.9%, 57.9% to 89.0%) | 7/14 (50.0%, 26.8% to 73.2%) | 8/22 (36.4%, 19.7% to 57.0%) |
+| raw chunks | n/a (chunks carry no citation) | 22/26 (84.6%, 66.5% to 93.8%) | n/a | 9/22 (40.9%, 23.3% to 61.3%) |
+
+**What it shows**
+- **Held-out cases are hard to retrieve for both arms** (facts: 8/22 release, 9/22 raw). The held-out gap is mostly in the cases' wording against the sources, not something the release alone lost.
+- **T14's rule, 1006.26(b), isn't shown.** It ranks 174th: its own section's definitions use the user's words ("statute of limitations", "time-barred"), while the rule says "legal action", not "sue". Raw chunks keep the definition and the rule together.
+- **Choosing among changes:** compare knowledge or retrieval changes on tuning only; read held-out, never choose by it.
