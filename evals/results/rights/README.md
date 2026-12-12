@@ -1,5 +1,14 @@
 # Rights eval: before/after results (#130, the M4 gate)
 
+**Status (2026-12-11): reference build, not tuned further.** collector-rights is agent-launchpad's reference build: the first real project on the template and the `knowledge` recipe (agent-launchpad#142). It was never tuned to be a product.
+- **The result it stands on:** nine live runs on the same rules. Raw is 113/333 (33.9%, 95% CI 29.1% to 39.2%) and release 161/333 (48.3%, 43.0% to 53.7%). Per case it's 12 better and 6 worse; run 11 missed its pre-set band (see below).
+- **Not done, on purpose:**
+  - no fresh held-out set;
+  - no retrieval change (section-sibling expansion would bring back T14's rule: +1 tuning case, 0 held-out);
+  - no further knowledge work.
+- **If the project is ever tuned:** write a fresh held-out set first, because the current one has been read for diagnosis.
+- **What it's for:** a KFaaS demo is to come from a public benchmark, not from this project's own cases.
+
 Same agent (`app.rights`), retriever (BM25, k=12), prompt, model (`z-ai/glm-5.2`) and
 the 37 approved cases (19 tuning, 18 held-out). Only the knowledge differs:
 
