@@ -7,8 +7,8 @@ cases. Only what it retrieves from differs:
   pieces of about CHUNK characters, with no citation attached: the model must find the
   rule and its citation in the text itself.
 - **release** (after): the reviewed release, the 484 published rules, each with its
-  citation. This must be the release Postgres serves: its hash is checked against the
-  last line of knowledge/releases.jsonl.
+  citation, loaded and hash-checked by the `knowledge` recipe's reader, as the agent
+  loads it.
 
 Each case is scored by `evals.rights.score` (route, citations, facts, things it must not
 say). A reply the agent couldn't read fails. The output file works with
@@ -16,6 +16,9 @@ say). A reply the agent couldn't read fails. The output file works with
 
     uv run python -m evals.rights_run --arm raw --out .eval-runs/raw.json       # paid
     uv run python -m evals.rights_run --arm release --out .eval-runs/release.json
+
+The same two arms also run through agent-launchpad's before/after gate, which compares
+them case by case: `evals.rights_gate` (with `--runs N` for pass^N).
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ import asyncio
 import json
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -90,8 +94,22 @@ async def run_case(agent: RightsAgent, case: Case) -> tuple[Score, dict[str, Any
 
 async def run(arm: str, model: Model, model_name: str, cases: list[Case]) -> dict[str, Any]:
     release, rules = await rules_for(arm)
+    return await run_rules(Arm(arm, release, rules), model, model_name, cases)
+
+
+@dataclass(frozen=True)
+class Arm:
+    """What one arm reads: its name, the release id (or "raw-sources") and its rules."""
+
+    name: str
+    release: str
+    rules: list[Rule]
+
+
+async def run_rules(arm: Arm, model: Model, model_name: str, cases: list[Case]) -> dict[str, Any]:
+    """One arm over the cases, with the rules given: what `run` and the gate both call."""
     gaps = MemoryGaps()
-    agent = RightsAgent(model, rules, gaps, release)
+    agent = RightsAgent(model, arm.rules, gaps, arm.release)
     scores: list[dict[str, Any]] = []
     answers: list[dict[str, Any]] = []
     stopped = None
@@ -119,11 +137,11 @@ async def run(arm: str, model: Model, model_name: str, cases: list[Case]) -> dic
         for split in ("tuning", "heldout")
     }
     return {
-        "agent": f"rights agent, {arm} ({model_name})",
-        "arm": arm,
+        "agent": f"rights agent, {arm.name} ({model_name})",
+        "arm": arm.name,
         "model": model_name,
-        "release": release,
-        "documents": len(rules),
+        "release": arm.release,
+        "documents": len(arm.rules),
         "judge": None,
         "runs": 1,
         "summary": summary,
